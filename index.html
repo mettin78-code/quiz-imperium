@@ -2465,6 +2465,55 @@
     .intro-title,.intro-tag,.intro-cat,.intro-hint{animation:none}
     .intro-splash{transition:none}
   }
+
+  /* ============================================================
+     v73: NEXT LEVEL FIRST + PAUSE.
+     1) The continue button (▶ Level N / ↻ Retry) sits high on
+        every result screen, directly under the points, big and
+        GREEN — a colour no other button uses — so the player
+        sees at once what happens next, no scrolling. Bonus
+        pills, versus panel and the score table come under it.
+     2) A big ⏸ Pause button in the quiz sub-bar. Pausing
+        freezes the hourglass and the voice and shows an
+        overlay with ▶ Resume / Quit; Resume continues with
+        exactly the time that was left. Leaving the tab/app
+        pauses automatically. In Challenge Online only the
+        player's own clock pauses — the opponent keeps playing,
+        and the overlay says so.
+     ============================================================ */
+  .cta.next-level{
+    background:linear-gradient(180deg,#8dffb0,#2fbf71 55%,#159947);
+    color:#04351a;
+  }
+  .cta.next-level.giant{animation:nextPulse 1.5s ease-in-out infinite}
+  @keyframes nextPulse{
+    0%,100%{box-shadow:0 14px 34px rgba(0,0,0,.5),0 0 0 0 rgba(47,191,113,.65)}
+    50%{box-shadow:0 14px 34px rgba(0,0,0,.5),0 0 0 16px rgba(47,191,113,0)}
+  }
+  .result-top-actions{max-width:560px;margin:12px auto 0}
+  .result-top-actions .cta.giant{margin-top:0}
+  .result-top-actions .cta.big2{margin-top:10px}
+  .pause-btn{
+    flex:none;min-height:48px;padding:10px 22px;border-radius:999px;
+    border:2.5px solid #b8fff2;cursor:pointer;
+    background:linear-gradient(180deg,#8ff7e2,#12b5d6);color:#04303d;
+    font-family:Fredoka,sans-serif;font-weight:700;font-size:1.08rem;
+    box-shadow:0 10px 26px rgba(18,181,214,.45);
+  }
+  .pause-btn:active{transform:scale(.95)}
+  .pause-backdrop{z-index:85}
+  .pause-modal{text-align:center}
+  .pause-ico{font-size:3.4rem;line-height:1.1}
+  .pause-modal h3{font-size:2.2rem;letter-spacing:.05em}
+  .pause-modal #pauseInfo{
+    font-family:Fredoka,sans-serif;font-weight:700;font-size:1.18rem;
+    color:var(--brown);
+  }
+  .pause-modal .cta.giant{margin-top:18px}
+  @media (max-height:700px){
+    .pause-btn{min-height:42px;padding:7px 16px;font-size:.98rem}
+    .result-top-actions{margin-top:8px}
+  }
 </style>
 </head>
 <body data-screen="screen-gate" class="intro-open">
@@ -2806,6 +2855,7 @@
     <div class="quiz-subbar">
       <div class="dots" id="dots" aria-hidden="true"></div>
       <span class="active-time" title="Active answer time — only counts while the hourglass drains">⏱ <span id="activeClock">00:00.0</span></span>
+      <button class="pause-btn" id="pauseBtn" type="button" aria-label="Pause the game">⏸ Pause</button>
     </div>
     <!-- v38 match race: live score bar + quick-chat bubbles -->
     <div class="race-wrap" id="raceWrap" hidden>
@@ -2888,6 +2938,15 @@
         <span class="score-big" id="finalScore">0</span>
         <span class="score-lbl">points</span>
       </div>
+      <!-- v73: the way onward lives HERE, directly under the
+           points — big, green, impossible to miss, no scrolling.
+           Bonus pills, versus panel and score table follow below. -->
+      <div class="result-actions result-top-actions">
+        <button class="cta next-level giant" id="nextBtn">▶ Level 2</button>
+        <button class="cta next-level giant" id="retryBtn" hidden>↻ Retry</button>
+        <button class="cta challenge big2" id="rematchBtn" hidden>⚔️ Rematch!</button>
+        <button class="cta prize big2" id="prizeSpinBtn" hidden>🎡 Free Prize Spin!</button>
+      </div>
       <div class="result-pills">
         <span class="speed-line" id="speedBonusLine">⚡ Speed bonus +0</span>
         <span class="streak-line" id="streakBonusLine" hidden>🔥 Streak bonus +0</span>
@@ -2913,20 +2972,11 @@
       </div>
       <!-- v41: score table after EVERY level — top 5 who cleared it
            before, your placement highlighted, points left to #1.
-           v55: the next-level button lives INSIDE this same box,
-           right under your placement and above the top-5 rows, so
-           the player sees it at once and taps straight on to the
-           next level without scrolling. Retry / Rematch / Prize
-           Spin share the box the same way. -->
+           v73: the continue buttons moved out of this box to
+           directly under the points at the top of the result. -->
       <div class="scoreboard level-board" id="levelScoreboard" hidden>
         <h3 id="levelScoreTitle">🏆 Score Table</h3>
         <div class="lb-gap" id="levelScoreGap"></div>
-        <div class="result-actions">
-          <button class="cta primary giant" id="nextBtn">▶ Level 2</button>
-          <button class="cta primary giant" id="retryBtn" hidden>↻ Retry</button>
-          <button class="cta challenge big2" id="rematchBtn" hidden>⚔️ Rematch!</button>
-          <button class="cta prize big2" id="prizeSpinBtn" hidden>🎡 Free Prize Spin!</button>
-        </div>
         <div id="levelScoreRows"></div>
         <div class="lb-note">🤖 Practice rivals</div>
       </div>
@@ -2991,7 +3041,20 @@
      v42: full content-sensitivity audit of all 8,400 entries + 320 curated
      facts. War and history stay factual and respectful; difficulty and
      same-family decoy rules unchanged. -->
-  <footer class="app-footer">👑 Quiz Imperium · v72</footer>
+  <footer class="app-footer">👑 Quiz Imperium · v73</footer>
+</div>
+
+<!-- v73 PAUSE: freezes the hourglass and the voice; Resume picks
+     up with exactly the time that was left. -->
+<div class="modal-backdrop pause-backdrop" id="pauseModal" hidden>
+  <div class="modal pause-modal" role="dialog" aria-modal="true" aria-labelledby="pauseTitle">
+    <div class="pause-ico" aria-hidden="true">⏸</div>
+    <h3 id="pauseTitle">PAUSED</h3>
+    <p id="pauseInfo"></p>
+    <p id="pauseNote"></p>
+    <button class="cta next-level giant" id="resumeBtn" type="button">▶ Resume</button>
+    <button class="cta secondary big2" id="pauseQuitBtn" type="button">⌂ Quit to wheel</button>
+  </div>
 </div>
 
 <!-- v54 DAILY BONUS: 7-day ladder, miss a day and it restarts. -->
@@ -7988,7 +8051,7 @@ function updatePowerUI(){
   }
   $("fiftyCost").textContent=label("fifty",POWER_COSTS.fifty);
   $("skipCost").textContent=label("skips",POWER_COSTS.skip);
-  var inQuiz=state && state.phase==="timing" && !state.locked;
+  var inQuiz=state && state.phase==="timing" && !state.locked && !paused;
   $("fiftyBtn").disabled=!inQuiz || (state && state.fiftyUsedIdx===state.idx);
   $("skipBtn").disabled=!inQuiz;
   /* v54 earned bonuses: visible only while owned */
@@ -8578,6 +8641,7 @@ function show(id){
   window.scrollTo({top:0});
 }
 function cancelGameTimers(){
+  paused=false; pauseInfo=null; $("pauseModal").hidden=true;
   gameToken=gameToken+1;
   mysteryCb=null; $("mysteryModal").hidden=true;
   pendingAdvance=null; pendingClockStart=null;
@@ -8586,6 +8650,7 @@ function cancelGameTimers(){
   clearMatchTimers();
 }
 function startLevel(leg,cat,level,challengeScore,matchOpp){
+  paused=false; pauseInfo=null; $("pauseModal").hidden=true;
   unlockAudio(); unlockVoice(); stopVoice();
   stopBgm(0.12); /* melody out before the first question is read */
   pendingAdvance=null;
@@ -8782,6 +8847,7 @@ function armClockFallback(token,idx,clockGen,text){
    generation-guarded, so whichever path fires first wins and a
    stale callback from an earlier question or retry does nothing. */
 function beginQuestionClock(token,idx,clockGen){
+  if(paused) return; /* v73: resume re-arms the clock itself */
   if(!state || state.token!==token || state.idx!==idx ||
      state.clockGen!==clockGen) return;
   if(state.clockStarted || state.locked || state.phase!=="timing") return;
@@ -8793,13 +8859,19 @@ function beginQuestionClock(token,idx,clockGen){
      on the same 25 seconds as the player. */
   if(state.match) scheduleOpponentAnswer(idx,state.timeMs);
   startTimerSegment(token,idx);
-  /* Hard timeout backstop if rAF is throttled in a background tab.
-     Re-arms itself while an ⏰ +10s bonus has pushed the deadline
-     out, so extra time is never cut short by the backstop. */
+  armClockBackstop(token,idx,clockGen);
+}
+/* Hard timeout backstop if rAF is throttled in a background tab.
+   Re-arms itself while an ⏰ +10s bonus has pushed the deadline
+   out, so extra time is never cut short by the backstop. Pausing
+   bumps clockGen, which retires the pending backstop; Resume
+   arms a fresh one for the time that is left. */
+function armClockBackstop(token,idx,clockGen){
   (function backstop(){
     var wait=state.deadline ? state.deadline-performance.now()+800
                              : state.timeMs+800;
     setTimeout(function(){
+      if(paused) return;
       if(!state || state.token!==token || state.idx!==idx ||
          state.clockGen!==clockGen ||
          state.phase!=="timing" || state.locked) return;
@@ -8811,6 +8883,7 @@ function beginQuestionClock(token,idx,clockGen){
   })();
 }
 function hearAgain(token,idx){
+  if(paused) return;
   if(!state || state.token!==token || state.idx!==idx || state.locked) return;
   if(muted || state.hearLeft<=0) return;
   if(state.phase!=="timing") return;
@@ -8865,6 +8938,7 @@ function startTimerSegment(token,idx){
   rafId=requestAnimationFrame(frame);
 }
 function answer(pick){
+  if(paused) return; /* v73: nothing counts while paused */
   /* Any time while the question is up: during the reading (before
      the clock starts, v51) or while the hourglass drains. Taps
      during the reveal never count. Answering stops the voice at
@@ -9000,6 +9074,7 @@ function answer(pick){
   var revealIdx=state.idx, advanced=false, revealStart=Date.now();
   var minRevealMs= ok ? 900 : 2600;
   function advance(){
+    if(paused) return; /* v73: Resume calls pendingAdvance again */
     if(advanced || !state || state.token!==token || state.idx!==revealIdx) return;
     /* The reveal stays on screen a minimum moment even if the
        voice is missing or errors out instantly. */
@@ -9243,6 +9318,163 @@ function finish(){
           null,leg,level);
 }
 
+
+/* ================= v73 PAUSE =================
+   The big ⏸ Pause button (and leaving the tab/app) freezes the
+   game exactly where it is: the hourglass stops with the time
+   that was left banked into remainingMs, the voice is silenced,
+   and an overlay offers ▶ Resume and Quit. Resume restarts the
+   same question segment with that exact remaining time; if the
+   voice was still reading, the question is read again and the
+   25s clock starts when the reading ends, as always (v51). A
+   pause during the answer reveal holds the advance until
+   Resume. In Challenge Online only the player's own clock
+   pauses — the simulated opponent keeps playing, and the
+   overlay says so plainly. */
+var paused=false, pauseInfo=null;
+function pauseModalOpen(){
+  return !!document.querySelector(".modal-backdrop:not([hidden])");
+}
+function canPause(){
+  return !paused && !!state && !state.finished &&
+    $("screen-quiz").classList.contains("active");
+}
+function pauseGame(auto){
+  if(!canPause()) return;
+  /* Never stack the pause overlay on another modal (ad, mystery
+     box, daily bonus): those already hold the game, and the
+     pause button is unreachable under them anyway. */
+  if(pauseModalOpen()) return;
+  paused=true;
+  var now=performance.now();
+  var info={token:state.token, idx:state.idx, phase:state.phase,
+            auto:!!auto, voicePending:false, revealPending:false,
+            secondChance:false};
+  /* Bumping clockGen retires every pending clock callback (the
+     hard-timeout backstop, a voice-done clock start), so nothing
+     can fire behind the overlay however long the pause lasts. */
+  state.clockGen=state.clockGen+1;
+  if(state.phase==="timing" && !state.locked){
+    cancelAnimationFrame(rafId);
+    clearTimeout(state.clockFallback); state.clockFallback=null;
+    if(state.clockStarted && state.deadline!=null &&
+       state.segmentStart!=null){
+      /* Bank the elapsed slice: remainingMs becomes exactly the
+         time left, qActiveBase keeps the active-time total. */
+      var elapsed=Math.min(state.remainingMs,
+                           Math.max(0,now-state.segmentStart));
+      state.qActiveBase+=elapsed;
+      state.remainingMs=Math.max(0,state.remainingMs-elapsed);
+      state.deadline=null; state.segmentStart=null;
+      updateActiveClock(0);
+      /* A re-listening cut short by the pause is refunded. */
+      if(window.speechSynthesis && speechSynthesis.speaking &&
+         state.hearLeft<2){
+        state.hearLeft=state.hearLeft+1;
+        var vbtn=$("voiceBtn");
+        if(vbtn){
+          vbtn.innerHTML="🔊<small>×"+state.hearLeft+"</small>";
+          vbtn.disabled=muted || state.hearLeft<=0;
+        }
+      }
+    }else{
+      /* The voice was still reading (or about to): the clock has
+         not started, so Resume reads the question again. */
+      info.voicePending=true;
+    }
+  }else if(state.phase==="revealed"){
+    clearTimeout(nextTimer);
+    info.revealPending=!!pendingAdvance;
+    info.secondChance=!$("secondChance").hidden;
+  }
+  stopVoice();
+  pauseInfo=info;
+  var leftTxt="";
+  if(info.phase==="timing" && !info.voicePending)
+    leftTxt=" · ⏳ "+Math.ceil(state.remainingMs/1000)+"s left";
+  else if(info.voicePending)
+    leftTxt=" · 🎧 question read again on resume";
+  else if(info.secondChance)
+    leftTxt=" · ❤️ second chance waiting";
+  $("pauseInfo").textContent="Q"+(state.idx+1)+"/10 · "+state.cat.name+
+    " · Level "+state.level+leftTxt;
+  $("pauseNote").textContent= state.match
+    ? "⚔️ Challenge Online: only your clock is paused — your opponent keeps playing!"
+    : "Your clock is stopped. Take your time — Resume picks up exactly where you left off.";
+  $("pauseModal").hidden=false;
+  updatePowerUI();
+  $("resumeBtn").focus();
+}
+function resumeGame(){
+  if(!paused) return;
+  var info=pauseInfo;
+  paused=false; pauseInfo=null;
+  $("pauseModal").hidden=true;
+  if(!state || state.finished || !info) return;
+  if(state.token!==info.token || state.idx!==info.idx) return;
+  unlockAudio(); unlockVoice();
+  if(info.phase==="timing" && state.phase==="timing" && !state.locked){
+    if(info.voicePending){
+      /* Read the question again; the 25s clock starts when the
+         reading ends (muted: at once), exactly like a fresh
+         question. */
+      var token=state.token, idx=state.idx, clockGen=state.clockGen;
+      var item=state.items[idx];
+      var questionText=hostQuestionText(item);
+      pendingClockStart=function(){
+        beginQuestionClock(token,idx,clockGen);
+      };
+      armClockFallback(token,idx,clockGen,questionText);
+      speak(questionText,function(){
+        beginQuestionClock(token,idx,clockGen);
+        if(item.hint && !muted && state && state.token===token &&
+           state.idx===idx && state.phase==="timing" && !state.locked){
+          setTimeout(function(){
+            if(!paused && state && state.token===token &&
+               state.idx===idx && state.phase==="timing" &&
+               !state.locked) playHint(item.hint,$("hintBtn"));
+          },300);
+        }
+      },state.leg,state.level);
+    }else if(state.clockStarted){
+      /* Same question, same remaining time: a fresh segment over
+         the banked remainingMs, plus a fresh hard backstop. */
+      startTimerSegment(state.token,state.idx);
+      armClockBackstop(state.token,state.idx,state.clockGen);
+    }
+  }else if(info.phase==="revealed" && info.revealPending &&
+           pendingAdvance){
+    /* Let the reveal breathe a moment, then move on. The
+       advance() minimum-reveal rule still applies inside. */
+    clearTimeout(nextTimer);
+    nextTimer=setTimeout(function(){
+      if(!paused && pendingAdvance) pendingAdvance();
+    },700);
+  }
+  updatePowerUI();
+}
+function quitToWheel(){
+  paused=false; pauseInfo=null; $("pauseModal").hidden=true;
+  cancelGameTimers();
+  var leg=state?state.leg:wheelLeg, cat=state?state.cat:null;
+  state=null; match=null; hideRaceUI();
+  openWheel(leg);
+  if(cat) chooseCategory(cat,true);
+}
+$("pauseBtn").addEventListener("click",function(){ pauseGame(false); });
+$("resumeBtn").addEventListener("click",resumeGame);
+$("pauseQuitBtn").addEventListener("click",quitToWheel);
+/* Leaving the tab or app mid-question pauses automatically;
+   coming back shows the overlay and waits for ▶ Resume. */
+document.addEventListener("visibilitychange",function(){
+  if(document.hidden) pauseGame(true);
+});
+window.addEventListener("pagehide",function(){ pauseGame(true); });
+document.addEventListener("keydown",function(e){
+  if(e.key!=="Escape") return;
+  if(paused){ resumeGame(); return; }
+  if(canPause() && !pauseModalOpen()) pauseGame(false);
+});
 
 /* ================= LEVEL CELEBRATION =================
    Clearing a level (10/10) throws a party in the result stage, themed
@@ -10079,7 +10311,7 @@ $("adUnlockBtn").addEventListener("click",function(){
     progress[leg][cat.id]=Math.max(progress[leg][cat.id]||0,level);
     $("adUnlockBtn").disabled=true;
     $("adUnlockBtn").textContent="🔓 Level "+(level+1)+" unlocked!";
-    $("adFeedback").textContent="🔓 Level "+(level+1)+" is open — tap ▶ Level "+(level+1)+" in the score table above!";
+    $("adFeedback").textContent="🔓 Level "+(level+1)+" is open — tap the green ▶ Level "+(level+1)+" button at the top!";
     var nextBtn=$("nextBtn");
     nextBtn.hidden=false; $("retryBtn").hidden=true;
     nextBtn.textContent="▶ Level "+(level+1);
@@ -10126,13 +10358,7 @@ $("topBackBtn").addEventListener("click",function(){
   $("challengeOnlineBtn").disabled=false;
   renderProfile(); show("screen-home");
 });
-$("quitBtn").addEventListener("click",function(){
-  cancelGameTimers();
-  var leg=state?state.leg:wheelLeg, cat=state?state.cat:null;
-  state=null; match=null; hideRaceUI();
-  openWheel(leg);
-  if(cat) chooseCategory(cat,true);
-});
+$("quitBtn").addEventListener("click",quitToWheel);
 $("nextBtn").addEventListener("click",function(){
   if(!state) return;
   if(state.challengeOnly || state.level>=10){ openWheel(state.leg); return; }
