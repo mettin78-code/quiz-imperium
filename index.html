@@ -1952,7 +1952,7 @@
      v42: full content-sensitivity audit of all 8,400 entries + 320 curated
      facts. War and history stay factual and respectful; difficulty and
      same-family decoy rules unchanged. -->
-  <footer class="app-footer">👑 Quiz Imperium · v50</footer>
+  <footer class="app-footer">👑 Quiz Imperium · v51</footer>
 </div>
 
 <!-- CHALLENGE -->
@@ -3106,11 +3106,15 @@ var NEW_FACTS = {
 /* Answer time per question (v50): a fixed 25 seconds for every
    question, in every category, level and mode (solo, online,
    challenge) — tester feedback said the old adaptive 10-20s felt
-   too short. Counted from the moment the question appears (v35:
-   the voice never gates the clock, and answering while it reads
-   stays), so a player who knows it can still tap at once. The
-   hourglass and gold bar drain over exactly these 25 seconds, and
-   the speed bonus below scales with the fraction of the 25s left. */
+   too short. Counted from the moment the voice has finished
+   reading the question (v51, tester feedback: the clock used to
+   eat the reading time, so players could not read the answers
+   first). The question and answers are on screen while it reads
+   and answering during the reading still works and stops the
+   voice, so a player who knows it can still tap at once. Muted
+   or voiceless devices start the clock at once. The hourglass
+   and gold bar drain over exactly these 25 seconds, and the
+   speed bonus below scales with the fraction of the 25s left. */
 var QUESTION_TIME_MS=25000;
 function questionTimeMs(item){ return QUESTION_TIME_MS; }
 /* v19 SPEED DECIDES: a correct answer is worth BASE_POINTS plus a
@@ -3489,10 +3493,18 @@ function sfx(kind,intensity,themeId){
    single plain utterance at the default rate 1.0 and pitch 1.0.
    The best-quality natural voice of that gender on the device is
    preferred (natural/neural/premium, e.g. Samantha, Daniel, Google
-   or Microsoft natural voices). Since v35 the question reading is
-   the question only, and the hourglass runs while it is read:
-   answers are live from the moment the question appears, so a
-   player who knows it can tap at once and stop the voice. */
+   or Microsoft natural voices). The voice always speaks at full
+   volume (1.0, the speech API maximum — louder would distort)
+   with rate and pitch untouched at 1.0, and every line passes
+   through speakClean first (v51, tester feedback): hyphens,
+   dashes, symbols, abbreviations and numbers are written out
+   the way they are pronounced, so the natural voice never has
+   to guess at punctuation. Since v35 the question reading is
+   the question only. Since v51 the hourglass waits until the
+   reading is finished before it starts draining (see
+   beginQuestionClock); answers are still live from the moment
+   the question appears, so a player who knows it can tap at
+   once and stop the voice. */
 var voiceToken=0, voiceWd=null, graceTimer=null, voiceResume=null,
     voicePause=null, voiceUnlocked=false;
 function unlockVoice(){
@@ -3587,16 +3599,175 @@ function pickHostVoice(level){
   var usable=ranked.filter(function(v){ return voiceQualityScore(v)>-50; });
   return usable.length ? usable[0] : ranked[0];
 }
-/* Names as they are pronounced, not as they are printed. This is
-   the only text adjustment left, and it changes words, not voice. */
+/* Names as they are pronounced, not as they are printed (v51,
+   tester feedback: hyphens and symbols made the voice misread
+   questions). Every spoken line passes through here — question,
+   reveal, announce and result — and only the words change, never
+   the voice: dashes become a pause or a space, symbols are
+   removed or written out, abbreviations and numbers are spelled
+   the way an English speaker says them. Idempotent, so the
+   host* builders and speak() can both apply it safely. */
+var SPEAK_ONES=["zero","one","two","three","four","five","six",
+  "seven","eight","nine","ten","eleven","twelve","thirteen",
+  "fourteen","fifteen","sixteen","seventeen","eighteen","nineteen"];
+var SPEAK_TENS=["","","twenty","thirty","forty","fifty","sixty",
+  "seventy","eighty","ninety"];
+function speakUnder100(n){
+  if(n<20) return SPEAK_ONES[n];
+  return SPEAK_TENS[Math.floor(n/10)]+(n%10 ? " "+SPEAK_ONES[n%10] : "");
+}
+function speakCardinal(n){
+  if(n<100) return speakUnder100(n);
+  if(n<1000) return SPEAK_ONES[Math.floor(n/100)]+" hundred"+
+    (n%100 ? " "+speakUnder100(n%100) : "");
+  if(n<1000000) return speakCardinal(Math.floor(n/1000))+" thousand"+
+    (n%1000 ? " "+speakCardinal(n%1000) : "");
+  if(n<1000000000) return speakCardinal(Math.floor(n/1000000))+" million"+
+    (n%1000000 ? " "+speakCardinal(n%1000000) : "");
+  return String(n);
+}
+function speakDecade(d){
+  if(d===0) return "hundreds";
+  if(d===10) return "tens";
+  return speakUnder100(d).replace(/y$/,"ies");
+}
+function speakOrdinal(n){
+  var irregular={1:"first",2:"second",3:"third",5:"fifth",
+    8:"eighth",9:"ninth",12:"twelfth"};
+  if(irregular[n]) return irregular[n];
+  if(n<20) return SPEAK_ONES[n]+"th";
+  if(n<100){
+    var t=Math.floor(n/10)*10, r=n%10;
+    return r ? SPEAK_TENS[t/10]+" "+speakOrdinal(r)
+             : SPEAK_TENS[t/10].replace(/y$/,"ieth");
+  }
+  if(n<1000){
+    var h=Math.floor(n/100), rest=n%100;
+    return SPEAK_ONES[h]+" hundred"+(rest ? " "+speakOrdinal(rest) : "th");
+  }
+  if(n%1000===0 && n<1000000)
+    return speakCardinal(n/1000)+" thousandth";
+  return speakCardinal(n)+"th";
+}
+function speakYear(y){
+  /* 1984 -> nineteen eighty four, 1905 -> nineteen oh five,
+     2000 -> two thousand, 2015 -> twenty fifteen. */
+  if(y===2000) return "two thousand";
+  if(y>2000 && y<2010) return "two thousand "+SPEAK_ONES[y-2000];
+  var hi=Math.floor(y/100), lo=y%100;
+  if(lo===0) return speakUnder100(hi)+" hundred";
+  if(lo<10) return speakUnder100(hi)+" oh "+SPEAK_ONES[lo];
+  return speakUnder100(hi)+" "+speakUnder100(lo);
+}
 function speakClean(s){
-  return String(s)
-    .replace(/\b80s\b/g,"eighties").replace(/\b90s\b/g,"nineties")
-    .replace(/\b2000s\b/g,"two thousands")
-    .replace(/\b2010s\b/g,"twenty tens")
-    .replace(/\b2020s\b/g,"twenty twenties")
-    .replace(/\s+ft\.\s+/gi," featuring ")
-    .replace(/\s*&\s*/g," and ");
+  var t=" "+String(s==null?"":s)+" ";
+  /* Quotes and brackets: keep the words, drop the marks.
+     Parentheses become a short pause around what they hold. */
+  t=t.replace(/[‘’]/g,"'").replace(/[“”«»]/g," ")
+     .replace(/["`]/g," ")
+     .replace(/\s*[\(\[\{]\s*/g,", ").replace(/\s*[\)\]\}]\s*/g,", ")
+     .replace(/…|\.\.\./g,", ");
+  /* Abbreviations, written out. St. is Saint before a name and
+     Street after one; initials lose their full stops so the
+     voice does not pause after every letter. */
+  t=t.replace(/\b(?:ft|feat)\.\s+/gi,"featuring ")
+     .replace(/\bMr\.\s*/g,"Mister ").replace(/\bMrs\.\s*/g,"Missus ")
+     .replace(/\bMs\.\s*/g,"Miss ").replace(/\bDr\.\s*/g,"Doctor ")
+     .replace(/\bProf\.\s*/g,"Professor ")
+     .replace(/\bSr\.\s*/g,"Senior ").replace(/\bJr\.\s*/g,"Junior ")
+     .replace(/\bSt\.\s+(?=[A-Z])/g,"Saint ")
+     .replace(/\bSt\.(?=[\s,]|$)/g,"Street")
+     .replace(/\bMt\.\s+(?=[A-Z])/g,"Mount ")
+     .replace(/\bvs\.?\s+/gi,"versus ")
+     .replace(/\betc\./gi,"et cetera")
+     .replace(/\be\.g\./gi,"for example")
+     .replace(/\bi\.e\./gi,"that is")
+     .replace(/\bapprox\./gi,"approximately")
+     .replace(/\ba\.m\./gi,"A M").replace(/\bp\.m\./gi,"P M")
+     .replace(/\b([A-Z])\.(?=\s*[A-Z]\.|\s+[A-Za-z])/g,"$1 ");
+  /* Decades before plain years: 1980s, '80s, 80s. */
+  t=t.replace(/\b(1[0-9]|20)([0-9]0)s\b/g,function(m,cent,dec){
+        if(cent==="20" && dec==="00") return "two thousands";
+        return speakUnder100(parseInt(cent,10))+" "+
+          speakDecade(parseInt(dec,10));
+      })
+     .replace(/'([0-9]0)s\b/g,function(m,dec){
+        return speakDecade(parseInt(dec,10));
+      })
+     .replace(/\b([0-9]0)s\b/g,function(m,dec){
+        return speakDecade(parseInt(dec,10));
+      });
+  /* Years, ordinals, decimals, fractions, grouped numbers.
+     A comma means a quantity (2,000), no comma a year (2000). */
+  t=t.replace(/\b[0-9]{1,3}(?:,[0-9]{3})+\b/g,function(m){
+        return speakCardinal(parseInt(m.replace(/,/g,""),10));
+      })
+     .replace(/\$([0-9]+)\.([0-9]{2})\b/g,"$1 dollars $2 cents")
+     .replace(/€([0-9]+)\.([0-9]{2})\b/g,"$1 euros $2 cents")
+     .replace(/£([0-9]+)\.([0-9]{2})\b/g,"$1 pounds $2 pence")
+     .replace(/\b(1[0-9]{3}|20[0-9]{2})\b/g,function(m){
+        return speakYear(parseInt(m,10));
+      })
+     .replace(/\b([0-9]+)(st|nd|rd|th)\b/gi,function(m,n){
+        return speakOrdinal(parseInt(n,10));
+      })
+     .replace(/\b([0-9]+)\.([0-9]+)\b/g,function(m,whole,frac){
+        return whole+" point "+frac.split("").join(" ");
+      })
+     .replace(/\b1\/2\b/g,"one half").replace(/\b1\/4\b/g,"one quarter")
+     .replace(/\b3\/4\b/g,"three quarters");
+  /* Roman numerals after a word are sequel/regnal numbers:
+     Rocky II, Episode IV, Henry VIII, World War II. */
+  var roman={II:"two",III:"three",IV:"four",VI:"six",VII:"seven",
+    VIII:"eight",IX:"nine",XI:"eleven",XII:"twelve",XIII:"thirteen",
+    XIV:"fourteen",XV:"fifteen",XVI:"sixteen",XVII:"seventeen",
+    XVIII:"eighteen",XIX:"nineteen",XX:"twenty"};
+  var regnal=/^(Henry|Elizabeth|Charles|George|Edward|William|James|John|Richard|Louis|Philip|Alexander|Nicholas|Peter|Paul|Leo|Pius|Benedict|Francis|Pope|King|Queen|Emperor|Empress|Prince|Princess)$/;
+  var romanVal={II:2,III:3,IV:4,VI:6,VII:7,VIII:8,IX:9,XI:11,XII:12,
+    XIII:13,XIV:14,XV:15,XVI:16,XVII:17,XVIII:18,XIX:19,XX:20};
+  t=t.replace(/([A-Za-z]+)(\s)(II|III|IV|VI|VII|VIII|IX|XI|XII|XIII|XIV|XV|XVI|XVII|XVIII|XIX|XX)(?=[\s,;:!?.)]|$)/g,
+      function(m,word,sp,r){
+        return word+sp+(regnal.test(word)
+          ? speakOrdinal(romanVal[r]) : roman[r]);
+      });
+  /* Symbols: written out where they carry meaning, dropped
+     where they are decoration. Money reads after the amount. */
+  t=t.replace(/\s*&\s*/g," and ")
+     .replace(/\s*\+\s*/g," plus ")
+     .replace(/([0-9])\s*%/g,"$1 percent").replace(/%/g," percent ")
+     .replace(/\$([0-9]+)/g,"$1 dollars")
+     .replace(/€([0-9]+)/g,"$1 euros")
+     .replace(/£([0-9]+)/g,"$1 pounds")
+     .replace(/[$€£]/g," ")
+     .replace(/([0-9])\s*°/g,"$1 degrees").replace(/°/g," degrees ")
+     .replace(/\s*=\s*/g," equals ")
+     .replace(/\s*[×✕]\s*/g," times ")
+     .replace(/\s*@\s*/g," at ")
+     .replace(/#(?=[0-9])/g,"number ").replace(/#/g," ")
+     .replace(/_{2,}/g," blank ").replace(/_/g," ")
+     .replace(/\*/g," ");
+  /* Dashes: a spaced dash is a pause, a hyphen inside a name is
+     a space (Spider-Man, Jean-Luc, hip-hop), between two numbers
+     it is a range, and a leading minus is spoken. */
+  t=t.replace(/\s+[—–]\s+/g,", ").replace(/[—–]/g," ")
+     .replace(/([0-9])\s*-\s*([0-9])/g,"$1 to $2")
+     .replace(/(^|[\s(])-\s*([0-9])/g,"$1minus $2")
+     .replace(/-/g," ");
+  /* Slashes and bars separate words (AC/DC, and/or); colons and
+     semicolons are a pause, not a full stop. */
+  t=t.replace(/\s*[\/|\\]\s*/g," ")
+     .replace(/\s*[:;]\s*/g,", ");
+  /* Anything left that is not a letter, number or sentence
+     punctuation (emoji, stars, notes) is decoration: drop it. */
+  t=t.replace(/[^\p{L}\p{N}\s.,!?']/gu," ");
+  /* Tidy the pauses and spacing the replacements left behind. */
+  t=t.replace(/\s+/g," ")
+     .replace(/\s+([.,!?])/g,"$1")
+     .replace(/([.!?])\s*,\s*/g,"$1 ")
+     .replace(/,\s*([.!?])/g,"$1")
+     .replace(/,\s*,+/g,",")
+     .replace(/^[\s,]+/,"").replace(/[\s,]+$/,"");
+  return t;
 }
 function hostQuestionText(item){
   /* v35: the question reading is the question ONLY — no intro, no
@@ -3627,7 +3798,9 @@ function hostResultText(leg,perfect,correct,titleUnlocked,level,challengeOnly){
     (correct>=8 ? "So close. Try again." : "Try again.");
 }
 /* Speak one line exactly as the device's natural voice says it:
-   a single utterance, default rate and pitch, nothing adjusted. */
+   a single utterance at full volume (1.0 is the API maximum),
+   default rate and pitch, nothing adjusted. The text is cleaned
+   for pronunciation first, whatever the caller passed in. */
 function speak(text,done,leg,level){
   var token=voiceToken+1, finished=false, started=false, t0=Date.now();
   voiceToken=token;
@@ -3642,17 +3815,20 @@ function speak(text,done,leg,level){
   if(muted || !window.speechSynthesis || !window.SpeechSynthesisUtterance){ finish(); return; }
   try{ speechSynthesis.cancel(); }catch(e){}
   var hostVoice=pickHostVoice(level);
-  var estimate=1200+String(text).length*80;
-  var u=new SpeechSynthesisUtterance(String(text));
-  u.lang="en-US"; u.rate=1; u.pitch=1; u.volume=1;
+  var spoken=speakClean(text);
+  var estimate=1200+spoken.length*80;
+  var u=new SpeechSynthesisUtterance(spoken);
+  u.lang="en-US"; u.rate=1; u.pitch=1; u.volume=1; /* full volume */
   if(hostVoice){ u.voice=hostVoice; if(hostVoice.lang) u.lang=hostVoice.lang; }
   u.onstart=function(){ started=true; };
   u.onend=finish; u.onerror=finish;
   /* Watchdog: only rescues a voice that never started or truly died,
-     so the done callback (melody hint, reveal advance) still fires.
-     It never gates the answers or the hourglass. Capped at 30s so a
-     stuck synth can never stall a reveal, and a voice that never
-     starts resolves in 4 seconds. */
+     so the done callback (question clock start, melody hint, reveal
+     advance) still fires. It never gates the answers. Capped at 30s
+     so a stuck synth can never stall a reveal, and a voice that
+     never starts resolves in 4 seconds; beginQuestionClock also
+     has its own shorter fallback so a stuck voice can never hold
+     the hourglass hostage. */
   function watchdog(){
     if(finished || token!==voiceToken) return;
     var elapsed=Date.now()-t0;
@@ -6642,18 +6818,21 @@ function closeShop(){
 }
 
 /* ================= GAME =================
-   Phase machine per question (v35): timing starts the moment the
-   question appears — the fixed 25s hourglass (v50; see
-   questionTimeMs) draining and
-   answers live while the voice reads the question only. Tapping an
-   answer stops the voice and registers instantly, so the speed
-   bonus rewards answering from question start. Hear-again (max 2
-   per question) re-reads the question with the clock still running
-   and answers still live. Every timer and voice callback carries
-   the game token + question index, so quitting and restarting can
-   never let a stale callback skip a question. */
+   Phase machine per question: the question and answers appear and
+   the voice reads the question only while the fixed 25s hourglass
+   (v50; see questionTimeMs) stands full; the clock starts when
+   the reading finishes (v51, beginQuestionClock). Answers are
+   live the whole time — tapping one stops the voice and registers
+   instantly, even before the clock starts. Hear-again (max 2 per
+   question) re-reads the question; before the clock starts it
+   pushes the start to the end of the re-reading, after that the
+   clock keeps running while re-listening. Every timer and voice
+   callback carries the game token + question index + clock
+   generation, so quitting, restarting or a second-chance retry
+   can never let a stale callback start or end a clock. */
 var state=null, rafId=null, nextTimer=null, lastResult=null, gameToken=0;
 var pendingAdvance=null; /* host reveal in progress: advance when it ends */
+var pendingClockStart=null; /* clock waiting for the voice to finish */
 function show(id){
   ["screen-gate","screen-home","screen-wheel","screen-versus","screen-shop","screen-quiz","screen-result"].forEach(function(s){
     $(s).classList.toggle("active", s===id);
@@ -6671,7 +6850,7 @@ function show(id){
 }
 function cancelGameTimers(){
   gameToken=gameToken+1;
-  pendingAdvance=null;
+  pendingAdvance=null; pendingClockStart=null;
   clearTimeout(nextTimer); clearTimeout(graceTimer);
   cancelAnimationFrame(rafId); stopVoice();
   clearMatchTimers();
@@ -6702,6 +6881,7 @@ function startLevel(leg,cat,level,challengeScore,matchOpp){
           idx:0, score:0, streak:0, best:0, correct:0, bonus:0,
           history:[], locked:false, finished:false, phase:"timing",
           deadline:null, segmentStart:null,
+          clockStarted:false, clockGen:0, clockFallback:null,
           timeMs:25000, remainingMs:25000, /* fixed 25s, renderQuestion */
           qActiveBase:0, hearLeft:2, activeMs:0,
           secondChanceUsed:false, prevStreak:0, fiftyUsedIdx:-1,
@@ -6747,6 +6927,10 @@ function renderQuestion(){
   state.phase="timing";
   state.deadline=null;
   state.segmentStart=null;
+  state.clockStarted=false;      /* v51: waits for the voice */
+  state.clockGen=state.clockGen+1;
+  clearTimeout(state.clockFallback); state.clockFallback=null;
+  var clockGen=state.clockGen;
   /* Fixed 25-second clock for every question (v50). */
   state.timeMs=questionTimeMs(item);
   state.remainingMs=state.timeMs;
@@ -6759,7 +6943,8 @@ function renderQuestion(){
   $("feedback").className="feedback"; $("feedback").innerHTML="";
   $("reveal").hidden=true; $("reveal").innerHTML="";
   $("timer").classList.remove("danger");
-  $("timerWarn").textContent="⏳ TIME IS RUNNING OUT!";
+  /* Full hourglass, standing still, until the voice is done. */
+  $("timerWarn").textContent=muted ? "⏳ TIME IS RUNNING OUT!" : "🎧 LISTEN…";
   $("barFill").style.width="100%";
   $("sandTop").setAttribute("y",4); $("sandTop").setAttribute("height",18);
   $("sandBot").setAttribute("y",42); $("sandBot").setAttribute("height",0);
@@ -6786,7 +6971,10 @@ function renderQuestion(){
     btn.disabled=true; /* enabled together with the answers below */
     btn.addEventListener("click",function(){
       if(!state || state.phase!=="timing") return;
-      unlockAudio(); stopVoice(); playHint(item.hint,btn);
+      unlockAudio(); stopVoice();
+      /* Cutting the reading short starts the clock (v51). */
+      if(pendingClockStart) pendingClockStart();
+      playHint(item.hint,btn);
     });
     btns.appendChild(btn);
   }
@@ -6801,22 +6989,21 @@ function renderQuestion(){
     b.addEventListener("click",function(){ answer(i); });
     box.appendChild(b);
   });
-  /* v35: answers are live at once, even while the voice is still
-     reading — knowing it fast is the whole joy, and the speed bonus
-     counts from question start. */
+  /* Answers are live at once, even while the voice is still
+     reading — knowing it fast is the whole joy. The clock is the
+     only thing that waits (v51). */
   setAnswersEnabled(true);
   updateHead();
   updatePowerUI();
-  /* v38 match: the opponent starts thinking on the same question. */
-  if(state.match) scheduleOpponentAnswer(state.idx,state.timeMs);
-  /* The hourglass (fixed 25s, v50) starts now, as the question
-     appears; the voice reads the question only, alongside it. */
-  startTimerSegment(token,idx);
-  setTimeout(function(){
-    if(state && state.token===token && state.idx===idx &&
-       state.phase==="timing" && !state.locked) answer(-1);
-  },state.timeMs+800);
-  speak(hostQuestionText(item),function(){
+  /* The hourglass (fixed 25s, v50) starts when the voice has
+     finished reading the question (v51), so the full 25 seconds
+     are there to read the answers and think. Muted or voiceless:
+     speak() resolves at once and the clock starts immediately. */
+  var questionText=hostQuestionText(item);
+  pendingClockStart=function(){ beginQuestionClock(token,idx,clockGen); };
+  armClockFallback(token,idx,clockGen,questionText);
+  speak(questionText,function(){
+    beginQuestionClock(token,idx,clockGen);
     /* The melody hint waits for the voice so the two never overlap.
        Answering stops the voice, so it never plays after a pick. */
     if(item.hint && !muted && state && state.token===token &&
@@ -6827,6 +7014,40 @@ function renderQuestion(){
       },300);
     }
   },state.leg,state.level);
+}
+/* Fallback for a voice that hangs (speaking flag stuck, onend
+   lost): the clock must never be held hostage. Generous next to a
+   natural reading of the full text, re-armed from scratch when a
+   pre-clock re-reading starts, and answers stay live meanwhile. */
+function armClockFallback(token,idx,clockGen,text){
+  clearTimeout(state.clockFallback);
+  state.clockFallback=setTimeout(function(){
+    beginQuestionClock(token,idx,clockGen);
+  },Math.max(6000,2000+String(text).length*110));
+}
+/* Start this question's 25s clock (v51): called when the voice
+   finishes reading, or at once when muted/voiceless, cut short
+   (mute, melody hint) or rescued by the fallback. Idempotent and
+   generation-guarded, so whichever path fires first wins and a
+   stale callback from an earlier question or retry does nothing. */
+function beginQuestionClock(token,idx,clockGen){
+  if(!state || state.token!==token || state.idx!==idx ||
+     state.clockGen!==clockGen) return;
+  if(state.clockStarted || state.locked || state.phase!=="timing") return;
+  state.clockStarted=true;
+  pendingClockStart=null;
+  clearTimeout(state.clockFallback); state.clockFallback=null;
+  $("timerWarn").textContent="⏳ TIME IS RUNNING OUT!";
+  /* v38 match: the opponent starts thinking when the clock does,
+     on the same 25 seconds as the player. */
+  if(state.match) scheduleOpponentAnswer(idx,state.timeMs);
+  startTimerSegment(token,idx);
+  /* Hard timeout backstop if rAF is throttled in a background tab. */
+  setTimeout(function(){
+    if(state && state.token===token && state.idx===idx &&
+       state.clockGen===clockGen &&
+       state.phase==="timing" && !state.locked) answer(-1);
+  },state.timeMs+800);
 }
 function hearAgain(token,idx){
   if(!state || state.token!==token || state.idx!==idx || state.locked) return;
@@ -6841,9 +7062,16 @@ function hearAgain(token,idx){
     vbtn.setAttribute("aria-label","Hear the question read aloud again, "+
       state.hearLeft+" times left");
   }
-  /* v35: the clock keeps running and the answers stay live while
-     re-listening — tapping an answer stops the voice instantly. */
-  speak(hostQuestionText(state.items[idx]),null,state.leg,state.level);
+  /* Answers stay live while re-listening — tapping one stops the
+     voice instantly. If the clock has not started yet, the start
+     waits for this re-reading too (v51); once it is running, it
+     keeps running while re-listening. */
+  var clockGen=state.clockGen;
+  var questionText=hostQuestionText(state.items[idx]);
+  if(!state.clockStarted) armClockFallback(token,idx,clockGen,questionText);
+  speak(questionText,function(){
+    beginQuestionClock(token,idx,clockGen);
+  },state.leg,state.level);
 }
 function startTimerSegment(token,idx){
   cancelAnimationFrame(rafId);
@@ -6876,24 +7104,33 @@ function startTimerSegment(token,idx){
   rafId=requestAnimationFrame(frame);
 }
 function answer(pick){
-  /* While the hourglass drains — from the moment the question
-     appears, voice or no voice. Taps during the reveal never count.
-     Answering stops the voice at once (stopVoice below). */
+  /* Any time while the question is up: during the reading (before
+     the clock starts, v51) or while the hourglass drains. Taps
+     during the reveal never count. Answering stops the voice at
+     once (stopVoice below). */
   if(!state || state.locked || state.phase!=="timing") return;
   if(pick>=0){ unlockAudio(); unlockVoice(); }
   state.locked=true; cancelAnimationFrame(rafId);
+  pendingClockStart=null;
+  clearTimeout(state.clockFallback); state.clockFallback=null;
   stopVoice();
+  /* Answered during the reading: the opponent's clock never
+     started either, so schedule them now — the accelerateOpponent
+     calls below then land their answer during the reveal. */
+  if(state.match && match && !match.answered[state.idx] &&
+     match.pendingIdx!==state.idx)
+    scheduleOpponentAnswer(state.idx,state.timeMs);
   var token=state.token;
   var item=state.items[state.idx];
   var ok = pick===item.correct;
   var segmentElapsed = state.segmentStart!=null
     ? Math.min(state.remainingMs,Math.max(0,performance.now()-state.segmentStart)) : 0;
   var left = Math.max(0,state.remainingMs-segmentElapsed);
-  /* Bank this question's ACTIVE time: hourglass time from question
-     start, including while the voice read (capped at this
-     question's full time). The speed bonus scales with the time
-     left, so an
-     instant answer earns the full bonus. */
+  /* Bank this question's ACTIVE time: hourglass time since the
+     clock started, i.e. after the voice finished (v51; capped at
+     this question's full time, and zero for an answer tapped
+     during the reading). The speed bonus scales with the time
+     left, so an instant answer earns the full bonus. */
   var qActiveMs = Math.min(state.timeMs,state.qActiveBase+segmentElapsed);
   state.activeMs+=qActiveMs;
   if(!state.challengeOnly) sessionActiveMs+=qActiveMs;
@@ -8081,7 +8318,10 @@ $("muteBtn").addEventListener("click",function(){
   if(vbtn && state) vbtn.disabled=muted || state.hearLeft<=0 || state.phase==="revealed";
   if(muted){
     stopVoice();
-    if(pendingAdvance) pendingAdvance(); /* muted mid-reveal: move on now */
+    /* Muted mid-reading: no voice left to wait for, start the
+       clock now (v51). Muted mid-reveal: move on now. */
+    if(pendingClockStart) pendingClockStart();
+    if(pendingAdvance) pendingAdvance();
   }else{
     unlockAudio(); unlockVoice(); /* unmuting plays no jingle */
   }
