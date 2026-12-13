@@ -1952,7 +1952,7 @@
      v42: full content-sensitivity audit of all 8,400 entries + 320 curated
      facts. War and history stay factual and respectful; difficulty and
      same-family decoy rules unchanged. -->
-  <footer class="app-footer">👑 Quiz Imperium · v51</footer>
+  <footer class="app-footer">👑 Quiz Imperium · v52</footer>
 </div>
 
 <!-- CHALLENGE -->
@@ -3500,8 +3500,10 @@ function sfx(kind,intensity,themeId){
    dashes, symbols, abbreviations and numbers are written out
    the way they are pronounced, so the natural voice never has
    to guess at punctuation. Since v35 the question reading is
-   the question only. Since v51 the hourglass waits until the
-   reading is finished before it starts draining (see
+   the question only, and since v52 a wrong answer is never read
+   aloud — it is shown on screen, then the game moves on. Since
+   v51 the hourglass waits until the reading is finished before
+   it starts draining (see
    beginQuestionClock); answers are still live from the moment
    the question appears, so a player who knows it can tap at
    once and stop the voice. */
@@ -3777,12 +3779,14 @@ function hostQuestionText(item){
   return plain;
 }
 function hostRevealText(leg,item,ok,pick,streak,idx){
-  var right=speakClean(item.a[item.correct]);
+  /* v52: on a wrong pick or a timeout the voice only says so — it
+     never reads the right answer aloud, that was too much. The
+     right answer is shown on screen instead, and then the game
+     moves straight on to the next question. */
   if(ok) return streak>=3
     ? "Correct! "+streak+" in a row."
     : "Correct!";
-  return (pick<0 ? "Time is up. " : "Not quite. ")+
-         "The right answer is "+right+".";
+  return pick<0 ? "Time is up." : "Not quite.";
 }
 function hostAnnounceText(leg,catName,level,viaWheel){
   return speakClean(catName)+". Level "+level+".";
@@ -7203,13 +7207,16 @@ function answer(pick){
   /* v38 match: your points land on the race bar at once, and the
      opponent's answer follows during the reveal. */
   if(state.match){ updateRace(); accelerateOpponent(state.idx); }
-  /* The host delivers the reveal — ceremony for film, hype for
-     music — and the next question follows when the line ends, so
-     the two voices never talk over each other. A fallback cap
-     keeps a stuck synthesizer from stalling the game, and muting
-     mid-line advances at once (see the mute handler). */
+  /* The host delivers the reveal and the next question follows
+     when the line ends, so the two voices never talk over each
+     other. Since v52 a wrong pick is never read aloud: the right
+     answer is only shown on screen (highlighted above, plus the
+     reveal panel), so the reveal stays up a minimum moment to be
+     read, then the game moves on. A fallback cap keeps a stuck
+     synthesizer from stalling the game, and muting mid-line
+     advances once that minimum has passed (see the mute handler). */
   var revealIdx=state.idx, advanced=false, revealStart=Date.now();
-  var minRevealMs= ok ? 900 : (state.leg==="film" ? 2600 : 1800);
+  var minRevealMs= ok ? 900 : 2600;
   function advance(){
     if(advanced || !state || state.token!==token || state.idx!==revealIdx) return;
     /* The reveal stays on screen a minimum moment even if the
@@ -7223,13 +7230,14 @@ function answer(pick){
   pendingAdvance=advance;
   /* Hard watchdog: whatever the voice or timers do, the game
      always moves on (background-tab timer throttling included). */
-  setTimeout(advance, ok ? 6000 : 12000);
+  setTimeout(advance, 6000);
   if(muted){
-    nextTimer=setTimeout(advance, ok ? 1150 : (state.leg==="film" ? 3400 : 2200));
+    nextTimer=setTimeout(advance, ok ? 1150 : 2800);
   }else{
+    /* Fallback only: the short reveal line normally ends first
+       and advance() itself enforces the minimum screen time. */
     nextTimer=setTimeout(advance,
-      ok ? (state.leg==="film" ? 3400 : 2800)
-         : (state.leg==="film" ? 7000 : 5600));
+      ok ? (state.leg==="film" ? 3400 : 2800) : 4000);
     speak(hostRevealText(state.leg,item,ok,pick,state.streak,revealIdx),
           advance,state.leg,state.level);
   }
