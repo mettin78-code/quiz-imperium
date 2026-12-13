@@ -1816,22 +1816,26 @@
     min-height:calc(100dvh - 140px);
   }
   #screen-gate .player-box{width:100%;max-width:680px}
+  /* v60: field text in black, placeholders in strong blue —
+     the old tan/brown was hard to read in the white boxes. */
   .player-form input,.name-form input,.modal textarea{
-    background:#fff;border:2.5px solid #e8b84b;color:var(--brown);
+    background:#fff;border:2.5px solid #e8b84b;color:#000;
     box-shadow:inset 0 3px 6px rgba(160,100,0,.15);
   }
-  .player-form input::placeholder,.name-form input::placeholder{color:#b98a4a}
+  .player-form input::placeholder,.name-form input::placeholder{
+    color:#0b47c1;opacity:1;
+  }
   .player-form input:focus{border-color:#0ea5b7;outline-color:#0ea5b7}
-  .field-label{color:var(--brown)}
-  .email-hint,.player-note{color:var(--brown2)}
+  .field-label{color:#000}
+  .email-hint,.player-note{color:#0b47c1}
   .player-feedback{color:#0b7d5e}
   .player-feedback.age-blocked,#playerFeedback.guest-hint{color:#c2255c}
   .remember-row{
     background:linear-gradient(180deg,#fff3c4,#ffe08a);
     border:2.5px solid var(--frame);box-shadow:0 4px 0 #d99a16;
   }
-  .remember-row .remember-main{color:#9a5200}
-  .remember-row .remember-sub{color:var(--brown2)}
+  .remember-row .remember-main{color:#000}
+  .remember-row .remember-sub{color:#0b47c1}
   .continue-card{
     background:var(--gloss),linear-gradient(150deg,#ff8fb8,var(--pink) 55%,#c2185b);
     border:3px solid rgba(255,255,255,.85);color:#fff;
@@ -2788,7 +2792,7 @@
      v42: full content-sensitivity audit of all 8,400 entries + 320 curated
      facts. War and history stay factual and respectful; difficulty and
      same-family decoy rules unchanged. -->
-  <footer class="app-footer">👑 Quiz Imperium · v59</footer>
+  <footer class="app-footer">👑 Quiz Imperium · v60</footer>
 </div>
 
 <!-- v54 DAILY BONUS: 7-day ladder, miss a day and it restarts. -->
@@ -5564,11 +5568,11 @@ function renderPlayerBox(focusKey){
    across visits unchanged. */
 var rememberMe=false, welcomedBack=false;
 var RememberStore={
-  key:"quizImperiumPlayerV1",
-  load:function(){ try{ var raw=window.localStorage.getItem(this.key); return raw?JSON.parse(raw):null; }catch(e){ return null; } },
-  save:function(snap){ try{ window.localStorage.setItem(this.key,JSON.stringify(snap)); }catch(e){} },
-  clear:function(){ try{ window.localStorage.removeItem(this.key); }catch(e){} }
-};
+   key:"quizImperiumPlayerV1",
+   load:function(){ try{ var raw=window.localStorage.getItem(this.key); return raw?JSON.parse(raw):null; }catch(e){ return null; } },
+   save:function(snap){ try{ window.localStorage.setItem(this.key,JSON.stringify(snap)); }catch(e){} },
+   clear:function(){ try{ window.localStorage.removeItem(this.key); }catch(e){} }
+ };
 function cloneJSON(v){ return v==null?null:JSON.parse(JSON.stringify(v)); }
 function cleanAvatar(av){
   av=av||{};
