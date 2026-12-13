@@ -1603,6 +1603,32 @@
   .avatar-choice.locked{opacity:.55}
   .avatar-choice.locked .fig{filter:grayscale(.7)}
   .lvl-stars{display:block;font-size:.72rem;letter-spacing:.1em}
+
+  /* v55: next-level button INSIDE the score-table box. The result
+     top is packed tight (title + stars on one row, score + points
+     on one line, bonus pills side by side) and the player card
+     moves below the box, so the box — rank, giant ▶ Level button,
+     then the top 5 — is on the first screen with no scrolling.
+     The button sits right under your placement, above the rows:
+     see it at once, tap, next level. */
+  .result-meta-row{display:flex;align-items:center;justify-content:center;
+    gap:12px;flex-wrap:wrap;margin-top:8px}
+  .result-meta-row .title-badge{margin-top:0}
+  #screen-result .result-stars{font-size:1.65rem;margin-top:0}
+  .result-score-line{display:flex;align-items:baseline;justify-content:center;
+    gap:10px;margin-top:2px}
+  .result-score-line .score-big{font-size:clamp(2.4rem,11vw,3.6rem)}
+  .result-pills{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:8px}
+  .result-pills .speed-line,.result-pills .streak-line,.result-pills .gift-line{
+    margin-top:0;padding:6px 16px;font-size:1rem}
+  .level-board{margin-top:12px;padding:14px 16px 16px}
+  .level-board h3{text-align:center;font-size:1.18rem}
+  .level-board .lb-gap{margin-top:10px;padding:10px 14px}
+  .level-board .lb-gap .lb-place{font-size:clamp(1.3rem,5.5vw,1.75rem)}
+  .level-board .lb-bar{margin-top:8px;height:10px}
+  .level-board .result-actions{max-width:none;margin:12px 0 0}
+  .level-board .cta.giant{max-width:none;width:100%;margin:0}
+  .level-board .cta.big2{max-width:none;width:100%;margin:10px 0 0}
 </style>
 </head>
 <body data-screen="screen-gate">
@@ -1977,23 +2003,19 @@
       <div class="trophy" id="trophy" aria-hidden="true">🏆</div>
       <h2 id="resultHead">Great game!</h2>
       <div class="where" id="resultWhere"></div>
-      <div><span class="title-badge" id="titleBadge">ROOKIE</span></div>
-      <div class="result-stars" id="resultStars" hidden>⭐⭐⭐</div>
-      <div class="player-highlight" id="playerHighlight" hidden>
-        <div class="ph-flex">
-          <div class="avatar-slot" id="playerHighlightAvatar" aria-hidden="true"></div>
-          <div>
-            <div class="pname" id="playerHighlightName"></div>
-            <div class="pid" id="playerHighlightId"></div>
-            <div class="pmeta" id="playerHighlightMeta"></div>
-          </div>
-        </div>
+      <div class="result-meta-row">
+        <span class="title-badge" id="titleBadge">ROOKIE</span>
+        <span class="result-stars" id="resultStars" hidden>⭐⭐⭐</span>
       </div>
-      <div class="score-big" id="finalScore">0</div>
-      <div class="score-lbl">points</div>
-      <div><span class="speed-line" id="speedBonusLine">⚡ Speed bonus +0</span></div>
-      <div><span class="streak-line" id="streakBonusLine" hidden>🔥 Streak bonus +0</span></div>
-      <div><span class="gift-line" id="giftLine" hidden>🎁 Next level: ⏰ +10s · 💡 Hint</span></div>
+      <div class="result-score-line">
+        <span class="score-big" id="finalScore">0</span>
+        <span class="score-lbl">points</span>
+      </div>
+      <div class="result-pills">
+        <span class="speed-line" id="speedBonusLine">⚡ Speed bonus +0</span>
+        <span class="streak-line" id="streakBonusLine" hidden>🔥 Streak bonus +0</span>
+        <span class="gift-line" id="giftLine" hidden>🎁 Next level: ⏰ +10s · 💡 Hint</span>
+      </div>
       <div class="versus-result" id="versusResult" hidden>
         <div class="vr-head" id="vrHead"></div>
         <div class="vr-stage">
@@ -2012,19 +2034,34 @@
           </div>
         </div>
       </div>
-      <div class="result-actions">
-        <button class="cta primary giant" id="nextBtn">▶ Level 2</button>
-        <button class="cta primary giant" id="retryBtn" hidden>↻ Retry</button>
-        <button class="cta challenge big2" id="rematchBtn" hidden>⚔️ Rematch!</button>
-        <button class="cta prize big2" id="prizeSpinBtn" hidden>🎡 Free Prize Spin!</button>
-      </div>
       <!-- v41: score table after EVERY level — top 5 who cleared it
-           before, your placement highlighted, points left to #1. -->
+           before, your placement highlighted, points left to #1.
+           v55: the next-level button lives INSIDE this same box,
+           right under your placement and above the top-5 rows, so
+           the player sees it at once and taps straight on to the
+           next level without scrolling. Retry / Rematch / Prize
+           Spin share the box the same way. -->
       <div class="scoreboard level-board" id="levelScoreboard" hidden>
         <h3 id="levelScoreTitle">🏆 Score Table</h3>
         <div class="lb-gap" id="levelScoreGap"></div>
+        <div class="result-actions">
+          <button class="cta primary giant" id="nextBtn">▶ Level 2</button>
+          <button class="cta primary giant" id="retryBtn" hidden>↻ Retry</button>
+          <button class="cta challenge big2" id="rematchBtn" hidden>⚔️ Rematch!</button>
+          <button class="cta prize big2" id="prizeSpinBtn" hidden>🎡 Free Prize Spin!</button>
+        </div>
         <div id="levelScoreRows"></div>
         <div class="lb-note">🤖 Practice rivals</div>
+      </div>
+      <div class="player-highlight" id="playerHighlight" hidden>
+        <div class="ph-flex">
+          <div class="avatar-slot" id="playerHighlightAvatar" aria-hidden="true"></div>
+          <div>
+            <div class="pname" id="playerHighlightName"></div>
+            <div class="pid" id="playerHighlightId"></div>
+            <div class="pmeta" id="playerHighlightMeta"></div>
+          </div>
+        </div>
       </div>
       <div class="result-actions">
         <button class="cta ad-double" id="adDoubleBtn" hidden>📺 Watch ad · Double points ×2</button>
@@ -2077,7 +2114,7 @@
      v42: full content-sensitivity audit of all 8,400 entries + 320 curated
      facts. War and history stay factual and respectful; difficulty and
      same-family decoy rules unchanged. -->
-  <footer class="app-footer">👑 Quiz Imperium · v54</footer>
+  <footer class="app-footer">👑 Quiz Imperium · v55</footer>
 </div>
 
 <!-- v54 DAILY BONUS: 7-day ladder, miss a day and it restarts. -->
@@ -8895,10 +8932,13 @@ $("adUnlockBtn").addEventListener("click",function(){
     progress[leg][cat.id]=Math.max(progress[leg][cat.id]||0,level);
     $("adUnlockBtn").disabled=true;
     $("adUnlockBtn").textContent="🔓 Level "+(level+1)+" unlocked!";
-    $("adFeedback").textContent="🔓 Level "+(level+1)+" is open — tap it below!";
+    $("adFeedback").textContent="🔓 Level "+(level+1)+" is open — tap ▶ Level "+(level+1)+" in the score table above!";
     var nextBtn=$("nextBtn");
     nextBtn.hidden=false; $("retryBtn").hidden=true;
     nextBtn.textContent="▶ Level "+(level+1);
+    /* v55: the button sits in the score-table box above — bring
+       it back into view so the player can tap it at once. */
+    nextBtn.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"center"});
     burst(120); sfx("celebrate");
     renderProfile(); saveRemembered();
   });
