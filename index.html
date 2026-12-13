@@ -1492,6 +1492,117 @@
     .level-board .score-avatar{width:40px;height:40px}
     .level-board .score-nums .pts{font-size:1.05rem}
   }
+
+  /* ---------- v54 BONUSES: daily bonus + day streak, in-game
+     streak points, prize wheel. Buttons first, big tap targets,
+     almost no text — the numbers and emoji do the talking. ----- */
+  .bonus-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+  .bonus-row .cta{min-height:66px;font-size:clamp(1.02rem,4.6vw,1.28rem);
+    line-height:1.15;padding:11px 8px;position:relative}
+  .bonus-row .cta small{display:block;font-family:"Nunito Sans";font-weight:900;
+    font-size:.78rem;opacity:.88;margin-top:3px}
+  .cta.daily{background:linear-gradient(180deg,#ffd76a,var(--gold2) 60%,#f0761a);color:#2a1400}
+  .cta.prize{background:linear-gradient(180deg,#c9b3ff,var(--violet) 60%,#7b2ff7);color:#1d0538}
+  .bonus-badge{position:absolute;top:-9px;right:-6px;min-width:30px;height:30px;
+    padding:0 7px;border-radius:999px;display:grid;place-items:center;
+    background:var(--bad);color:#fff;font-family:"Nunito Sans";font-weight:900;
+    font-size:.92rem;border:2.5px solid #fff;box-shadow:0 6px 16px rgba(0,0,0,.45);
+    animation:bonusBadgePulse 1.1s ease-in-out infinite}
+  @keyframes bonusBadgePulse{50%{transform:scale(1.18)}}
+  .daily-days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:16px}
+  .daily-day{border-radius:14px;padding:9px 2px 8px;text-align:center;
+    background:rgba(255,255,255,.07);border:2px solid rgba(255,255,255,.14)}
+  .daily-day .d-lbl{font-weight:900;font-size:.62rem;letter-spacing:.08em;
+    text-transform:uppercase;color:var(--muted)}
+  .daily-day .d-ico{font-size:1.25rem;line-height:1.25}
+  .daily-day .d-amt{font-family:Fredoka,sans-serif;font-weight:700;font-size:.92rem}
+  .daily-day.done{background:rgba(55,214,122,.16);border-color:rgba(55,214,122,.55)}
+  .daily-day.today{background:linear-gradient(180deg,rgba(255,215,106,.4),rgba(255,157,46,.3));
+    border-color:var(--gold);box-shadow:0 0 18px rgba(255,201,60,.5);
+    animation:bonusBadgePulse 1.1s ease-in-out infinite}
+  .daily-day.big .d-ico{font-size:1.5rem}
+  .daily-streak-line{text-align:center;font-family:Fredoka,sans-serif;font-weight:700;
+    font-size:1.3rem;margin-top:14px;color:var(--gold)}
+  .bonus-modal .cta.giant{margin-top:16px}
+  .bonus-modal .ghost{display:block;margin:12px auto 0}
+  .prize-stage{position:relative;width:min(78vw,340px);margin:14px auto 0}
+  .prize-pointer{position:absolute;left:50%;top:-6px;transform:translateX(-50%);z-index:3;
+    width:0;height:0;border-left:15px solid transparent;border-right:15px solid transparent;
+    border-top:26px solid var(--gold);filter:drop-shadow(0 3px 5px rgba(0,0,0,.55))}
+  .prize-wheel{display:block;width:100%;height:auto;
+    filter:drop-shadow(0 14px 30px rgba(0,0,0,.5))}
+  #prizeRotor{transform-origin:200px 200px;will-change:transform}
+  .prize-result{min-height:44px;text-align:center;font-family:Fredoka,sans-serif;
+    font-weight:700;font-size:clamp(1.25rem,5.6vw,1.7rem);margin-top:10px;color:var(--gold)}
+  .prize-result:empty{min-height:0;margin-top:0}
+  .prize-alt{display:flex;gap:10px;margin-top:12px}
+  .prize-alt .cta{flex:1 1 0;margin:0;min-height:56px;font-size:1.02rem;padding:12px 8px}
+  .quiz-score .streak.onfire{color:#ffb02e;font-size:1rem;
+    text-shadow:0 0 12px rgba(255,140,0,.85);animation:bonusBadgePulse .8s ease-in-out infinite}
+  .quiz-score .double-pill{color:#2a1400;background:linear-gradient(180deg,#ffe27a,var(--gold2));
+    border-radius:999px;padding:1px 9px;font-size:.78rem;font-family:"Nunito Sans";font-weight:900}
+  .feedback .streak-bonus{display:inline-block;padding:3px 14px;border-radius:999px;
+    background:linear-gradient(180deg,#ffb02e,#f0761a);color:#2a1400;
+    font-family:Fredoka,sans-serif;font-weight:700;font-size:1.05rem;
+    box-shadow:0 8px 22px rgba(240,118,26,.5)}
+  .streak-line{display:inline-block;margin-top:8px;padding:8px 22px;border-radius:999px;
+    background:linear-gradient(180deg,#ffb02e,#f0761a);color:#2a1400;
+    font-family:Fredoka,sans-serif;font-weight:700;font-size:1.25rem;
+    box-shadow:0 10px 26px rgba(240,118,26,.45)}
+
+  /* v54 earned level bonuses: big gold buttons in the power row,
+     only visible while the player owns one. */
+  .power-btn.earned{background:linear-gradient(180deg,#ffe27a,var(--gold2));
+    color:#2a1400;border-color:#fff3c4;min-height:56px;font-size:1.08rem;
+    padding:12px 22px;box-shadow:0 10px 26px rgba(255,157,46,.45)}
+  .power-btn.earned small{color:#7a3c00}
+  .feedback .hint-pill{display:inline-block;padding:5px 18px;border-radius:999px;
+    background:linear-gradient(180deg,#8ff7e2,#12b5d6);color:#04303d;
+    font-family:Fredoka,sans-serif;font-weight:700;font-size:1.15rem;letter-spacing:.06em}
+  .feedback .coin-loss{display:inline-block;padding:3px 14px;border-radius:999px;
+    background:linear-gradient(180deg,#ff8fa0,var(--bad));color:#3d0210;
+    font-family:Fredoka,sans-serif;font-weight:700;font-size:1.05rem}
+  .gift-line{display:inline-block;margin-top:8px;padding:8px 22px;border-radius:999px;
+    background:linear-gradient(180deg,#8ff7e2,#12b5d6);color:#04303d;
+    font-family:Fredoka,sans-serif;font-weight:700;font-size:1.15rem;
+    box-shadow:0 10px 26px rgba(18,181,214,.4)}
+
+  /* v54 round 2: mystery box, golden question, stars, PERFECT */
+  .star-bar{margin-top:10px;padding:10px 16px;border-radius:999px;text-align:center;
+    background:rgba(36,16,74,.75);border:1.5px solid var(--line);
+    font-weight:900;font-size:.98rem;position:relative;overflow:hidden}
+  .star-bar .fill{position:absolute;left:0;top:0;bottom:0;
+    background:linear-gradient(90deg,rgba(255,201,60,.35),rgba(255,157,46,.35))}
+  .star-bar span{position:relative}
+  .mystery-boxes{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:18px}
+  .mystery-box{min-height:118px;border-radius:20px;border:2.5px solid var(--gold);
+    background:linear-gradient(180deg,#8a4dff,#5b21b6);color:#fff;
+    font-size:3rem;box-shadow:0 12px 28px rgba(0,0,0,.45);
+    animation:bonusBadgePulse 1.2s ease-in-out infinite}
+  .mystery-box:nth-child(2){animation-delay:.18s}
+  .mystery-box:nth-child(3){animation-delay:.36s}
+  .mystery-box:active{transform:scale(.95)}
+  .mystery-box.opened{animation:none;background:linear-gradient(180deg,#ffe27a,var(--gold2));
+    color:#2a1400;font-family:Fredoka,sans-serif;font-weight:700;font-size:1.15rem;
+    padding:8px 4px;line-height:1.25}
+  .mystery-box.opened .m-ico{display:block;font-size:2.2rem}
+  .mystery-box.dim{opacity:.45;animation:none}
+  .card.golden{border:3px solid var(--gold);
+    box-shadow:0 0 34px rgba(255,201,60,.65),var(--shadow);
+    background:linear-gradient(180deg,#4a2c05,#2d1560)}
+  .card.golden .qtag{color:var(--gold);font-size:.95rem}
+  .feedback .golden-pill{display:inline-block;padding:3px 14px;border-radius:999px;
+    background:linear-gradient(180deg,#fff3c4,var(--gold));color:#2a1400;
+    font-family:Fredoka,sans-serif;font-weight:700;font-size:1.05rem;
+    box-shadow:0 8px 22px rgba(255,201,60,.55)}
+  .result-stars{font-size:2.6rem;letter-spacing:.18em;margin-top:6px;
+    text-shadow:0 4px 18px rgba(255,201,60,.6)}
+  .result h2.perfect-big{font-size:clamp(2.2rem,9vw,3.4rem);color:var(--gold);
+    text-shadow:0 4px 0 rgba(120,53,0,.55),0 10px 34px rgba(255,201,60,.5);
+    animation:bonusBadgePulse 1s ease-in-out infinite}
+  .avatar-choice.locked{opacity:.55}
+  .avatar-choice.locked .fig{filter:grayscale(.7)}
+  .lvl-stars{display:block;font-size:.72rem;letter-spacing:.1em}
 </style>
 </head>
 <body data-screen="screen-gate">
@@ -1601,6 +1712,13 @@
       <button class="cta primary" id="quickSoloBtn" type="button">▶ Play Solo<small>🎡 Spin &amp; play</small></button>
       <button class="cta challenge" id="quickChallengeBtn" type="button">⚔️ Challenge<small>🟢 Rivals ready now</small></button>
     </div>
+    <!-- v54 bonuses: daily bonus + day streak, prize wheel.
+         Badges show a ready daily gift / free spins waiting. -->
+    <div class="bonus-row" aria-label="Bonuses">
+      <button class="cta daily" id="dailyBtn" type="button">🎁 Daily Bonus<small id="dailyBtnSub">Tap to claim!</small><span class="bonus-badge" id="dailyBadge" hidden>!</span></button>
+      <button class="cta prize" id="prizeBtn" type="button">🎡 Prize Wheel<small id="prizeBtnSub">Win coins &amp; more!</small><span class="bonus-badge" id="prizeBadge" hidden>1</span></button>
+    </div>
+    <div class="star-bar" id="starBar"><i class="fill" id="starFill" style="width:0%"></i><span>⭐ <b id="starCount">0</b>/30 · 🦁 Golden Lion</span></div>
     <div id="homePlayerSlot">
       <div class="player-box" id="playerBox" hidden>
         <div class="profile-studio" id="profileStudio" hidden>
@@ -1779,6 +1897,7 @@
       <div class="quiz-score" aria-label="Score">
         <span class="star" aria-hidden="true">★</span><span id="scoreN">0</span>
         <span class="streak" id="streakPill" hidden>🔥×<span id="streakN">0</span></span>
+        <span class="double-pill" id="doublePill" hidden>⭐×2</span>
       </div>
     </div>
     <div class="quiz-subbar">
@@ -1806,7 +1925,7 @@
       <div class="chat-bubble you" id="bubbleYou" hidden></div>
       <div class="chat-bubble opp" id="bubbleOpp" hidden></div>
     </div>
-    <div class="card">
+    <div class="card" id="quizCard">
       <div class="qtag" id="qTag" aria-hidden="true">Quiz</div>
       <div class="q-wrap">
         <h2 class="question" id="question"></h2>
@@ -1837,6 +1956,8 @@
     <div class="power-row" id="powerRow" role="group" aria-label="Power-ups">
       <button class="power-btn" id="fiftyBtn" type="button">✂️ 50/50 <small id="fiftyCost">🪙30</small></button>
       <button class="power-btn" id="skipBtn" type="button">⏭️ Skip <small id="skipCost">🪙40</small></button>
+      <button class="power-btn earned" id="extraTimeBtn" type="button" hidden>⏰ +10s <small id="extraTimeCount">×1</small></button>
+      <button class="power-btn earned" id="hintBonusBtn" type="button" hidden>💡 Hint <small id="hintBonusCount">×1</small></button>
     </div>
     <div class="second-chance" id="secondChance" hidden>
       <div class="sc-head">❤️ Second chance?</div>
@@ -1857,6 +1978,7 @@
       <h2 id="resultHead">Great game!</h2>
       <div class="where" id="resultWhere"></div>
       <div><span class="title-badge" id="titleBadge">ROOKIE</span></div>
+      <div class="result-stars" id="resultStars" hidden>⭐⭐⭐</div>
       <div class="player-highlight" id="playerHighlight" hidden>
         <div class="ph-flex">
           <div class="avatar-slot" id="playerHighlightAvatar" aria-hidden="true"></div>
@@ -1870,6 +1992,8 @@
       <div class="score-big" id="finalScore">0</div>
       <div class="score-lbl">points</div>
       <div><span class="speed-line" id="speedBonusLine">⚡ Speed bonus +0</span></div>
+      <div><span class="streak-line" id="streakBonusLine" hidden>🔥 Streak bonus +0</span></div>
+      <div><span class="gift-line" id="giftLine" hidden>🎁 Next level: ⏰ +10s · 💡 Hint</span></div>
       <div class="versus-result" id="versusResult" hidden>
         <div class="vr-head" id="vrHead"></div>
         <div class="vr-stage">
@@ -1892,6 +2016,7 @@
         <button class="cta primary giant" id="nextBtn">▶ Level 2</button>
         <button class="cta primary giant" id="retryBtn" hidden>↻ Retry</button>
         <button class="cta challenge big2" id="rematchBtn" hidden>⚔️ Rematch!</button>
+        <button class="cta prize big2" id="prizeSpinBtn" hidden>🎡 Free Prize Spin!</button>
       </div>
       <!-- v41: score table after EVERY level — top 5 who cleared it
            before, your placement highlighted, points left to #1. -->
@@ -1952,7 +2077,47 @@
      v42: full content-sensitivity audit of all 8,400 entries + 320 curated
      facts. War and history stay factual and respectful; difficulty and
      same-family decoy rules unchanged. -->
-  <footer class="app-footer">👑 Quiz Imperium · v53</footer>
+  <footer class="app-footer">👑 Quiz Imperium · v54</footer>
+</div>
+
+<!-- v54 DAILY BONUS: 7-day ladder, miss a day and it restarts. -->
+<div class="modal-backdrop" id="dailyModal" hidden>
+  <div class="modal bonus-modal" role="dialog" aria-modal="true" aria-labelledby="dailyTitle">
+    <h3 id="dailyTitle">🎁 Daily Bonus</h3>
+    <div class="daily-streak-line" id="dailyStreakLine">🔥 Day 1</div>
+    <div class="daily-days" id="dailyDays"></div>
+    <button class="cta primary giant" id="dailyClaimBtn" type="button">🎁 Claim!</button>
+    <button class="ghost" id="dailyCloseBtn" type="button">Later</button>
+  </div>
+</div>
+
+<!-- v54 PRIZE WHEEL: free spins from perfect levels + day 7. -->
+<div class="modal-backdrop" id="prizeModal" hidden>
+  <div class="modal bonus-modal" role="dialog" aria-modal="true" aria-labelledby="prizeTitle">
+    <h3 id="prizeTitle">🎡 Prize Wheel</h3>
+    <div class="prize-stage">
+      <div class="prize-pointer" aria-hidden="true"></div>
+      <svg class="prize-wheel" id="prizeSvg" viewBox="0 0 400 400" role="img" aria-label="Prize wheel with coins and power-ups"></svg>
+    </div>
+    <div class="prize-result" id="prizeResult" aria-live="polite"></div>
+    <button class="cta prize giant" id="prizeSpinNowBtn" type="button">🎡 SPIN!</button>
+    <div class="prize-alt" id="prizeAltRow">
+      <button class="cta secondary" id="prizeCoinBtn" type="button">🪙 100 · Spin</button>
+      <button class="cta ad-double" id="prizeAdBtn" type="button">📺 Ad · Free spin</button>
+    </div>
+    <button class="ghost" id="prizeCloseBtn" type="button">Close</button>
+  </div>
+</div>
+
+<!-- v54 MYSTERY BOX: 5 correct in a row, pick one of three. -->
+<div class="modal-backdrop" id="mysteryModal" hidden>
+  <div class="modal bonus-modal" role="dialog" aria-modal="true" aria-labelledby="mysteryTitle">
+    <h3 id="mysteryTitle">🎁 Mystery Box!</h3>
+    <div class="daily-streak-line">🔥 5 in a row — pick one!</div>
+    <div class="mystery-boxes" id="mysteryBoxes"></div>
+    <div class="prize-result" id="mysteryResult" aria-live="polite"></div>
+    <button class="cta primary giant" id="mysteryContinueBtn" type="button" hidden>▶ Continue</button>
+  </div>
 </div>
 
 <!-- CHALLENGE -->
@@ -3945,7 +4110,8 @@ var AVATAR_FIGURES=[
   {id:"shark",label:"Shark"},{id:"tree",label:"Tree"},
   {id:"apple",label:"Apple"},{id:"crownfig",label:"Crown"},
   {id:"castle",label:"Castle"},{id:"pyramid",label:"Pyramid"},
-  {id:"rocket",label:"Rocket"},{id:"compass",label:"Compass"}
+  {id:"rocket",label:"Rocket"},{id:"compass",label:"Compass"},
+  {id:"goldlion",label:"Golden Lion"}
 ];
 /* Old human figures from earlier versions map to the closest new
    object/creature so saved players keep a sensible avatar. */
@@ -4196,6 +4362,15 @@ function avatarSVG(av){
     p.push('<circle cx="38" cy="38" r="8" fill="#ffcf87"/><circle cx="82" cy="38" r="8" fill="#ffcf87"/>');
     p.push(face(60,56,11,3.8,9,true));
     p.push('<path d="M54 70 Q60 75 66 70" stroke="'+ink+'" stroke-width="3" fill="none"/></g>');
+  }else if(c==="goldlion"){
+    /* v54 special figure: unlocked with 30 level stars */
+    p.push('<g class="av-bob"><circle cx="60" cy="64" r="40" fill="#f5a623" stroke="#ffc93c" stroke-width="4"/>');
+    p.push('<circle cx="60" cy="64" r="29" fill="#ffe9b0"/>');
+    p.push('<circle cx="39" cy="42" r="8" fill="#ffe9b0"/><circle cx="81" cy="42" r="8" fill="#ffe9b0"/>');
+    p.push(face(60,60,11,3.8,9,true));
+    p.push('<path d="M54 74 Q60 79 66 74" stroke="'+ink+'" stroke-width="3" fill="none"/>');
+    p.push('<path d="M38 30 L44 12 L54 24 L60 8 L66 24 L76 12 L82 30 Z" fill="#ffc93c" stroke="#d99a16" stroke-width="3" stroke-linejoin="round"/>');
+    p.push('<text x="14" y="104" font-size="16" fill="#ffc93c">★</text><text x="94" y="104" font-size="16" fill="#ffc93c">★</text></g>');
   }else if(c==="elephant"){
     p.push('<g class="av-bob"><ellipse cx="34" cy="58" rx="16" ry="22" fill="#9db4cc"/><ellipse cx="86" cy="58" rx="16" ry="22" fill="#9db4cc"/>');
     p.push('<circle cx="60" cy="58" r="32" fill="#b8cadd"/>');
@@ -4299,10 +4474,12 @@ function renderAvatarPicker(focusKey){
   $("avatarPreviewFigure").textContent=figureLabel(player.avatar.character);
   grid.innerHTML=AVATAR_FIGURES.map(function(f){
     var sel=player.avatar.character===f.id;
-    return '<button type="button" class="avatar-choice'+(sel?" sel":"")+'" data-figure="'+f.id+
-      '" data-focus="figure:'+f.id+'" aria-pressed="'+sel+'" aria-label="'+f.label+'">'+
+    /* v54: the Golden Lion unlocks at 30 level stars */
+    var locked=f.id==="goldlion" && totalStars()<30;
+    return '<button type="button" class="avatar-choice'+(sel?" sel":"")+(locked?" locked":"")+'" data-figure="'+f.id+
+      '" data-focus="figure:'+f.id+'" aria-pressed="'+sel+'" aria-label="'+f.label+(locked?", locked, collect 30 stars":"")+'">'+
       '<span class="fig">'+avatarSVG({character:f.id,bg:player.avatar.bg,
-        outfit:player.avatar.outfit,accessory:"none"})+'</span><span>'+f.label+'</span></button>';
+        outfit:player.avatar.outfit,accessory:"none"})+'</span><span>'+(locked?"🔒 ⭐30":f.label)+'</span></button>';
   }).join("");
   function swatches(el,key){
     el.innerHTML=AVATAR_COLORS.map(function(col){
@@ -4356,6 +4533,7 @@ function enterApp(){
      (plus the profile chip), then the spin wheel after tapping a
      card. No Remembered banner; Switch player is in the profile. */
   show("screen-home");
+  maybeShowDaily(); /* v54: the daily bonus greets the player */
 }
 function toggleProfile(open){
   profileOpen = open==null ? !profileOpen : !!open;
@@ -4446,7 +4624,7 @@ function snapshotPlayer(){
     scoreEntries:cloneJSON(scoreEntries),
     sessionScore:sessionScore,sessionCorrect:sessionCorrect,
     sessionActiveMs:sessionActiveMs,lastPlayerName:lastPlayerName,
-    wallet:cloneJSON(wallet),frame:player.frame||null
+    wallet:cloneJSON(wallet),bonus:cloneJSON(bonus),frame:player.frame||null
   };
 }
 function saveRemembered(){
@@ -4483,8 +4661,23 @@ function restoreSnapshot(snap){
       skips:Math.max(0,+snap.wallet.skips||0),
       adsRemoved:!!snap.wallet.adsRemoved,vip:!!snap.wallet.vip};
   }
+  if(snap.bonus){
+    bonus={lastClaim:/^\d{4}-\d{2}-\d{2}$/.test(snap.bonus.lastClaim||"")?snap.bonus.lastClaim:"",
+      dayStreak:Math.max(0,parseInt(snap.bonus.dayStreak,10)||0),
+      spins:Math.max(0,parseInt(snap.bonus.spins,10)||0),
+      doubleNext:!!snap.bonus.doubleNext,
+      extraTime:Math.max(0,parseInt(snap.bonus.extraTime,10)||0),
+      hint:Math.max(0,parseInt(snap.bonus.hint,10)||0),
+      stars:{}};
+    if(snap.bonus.stars && typeof snap.bonus.stars==="object"){
+      for(var sk in snap.bonus.stars){
+        var sv=parseInt(snap.bonus.stars[sk],10);
+        if(sv>0) bonus.stars[sk]=Math.min(3,sv);
+      }
+    }
+  }
   player.frame=snap.frame||null;
-  updateCoinUI();
+  updateCoinUI(); updateBonusUI();
   lastPlayerName=player.username;
   syncIdentityToEntries();
   return true;
@@ -4499,7 +4692,8 @@ function resetPlayerProgress(){
   bestLevelRecords={}; scoreEntries=[];
   sessionScore=0; sessionCorrect=0; sessionActiveMs=0; lastPlayerName="";
   wallet={coins:100,lives:0,fifty:0,skips:0,adsRemoved:false,vip:false};
-  player.frame=null; updateCoinUI();
+  bonus={lastClaim:"",dayStreak:0,spins:0,doubleNext:false,extraTime:0,hint:0,stars:{}};
+  player.frame=null; updateCoinUI(); updateBonusUI();
   lastResult=null;
 }
 function renderContinueCard(){
@@ -6143,7 +6337,9 @@ function renderLevelPanel(){
       b.className="lvl "+stateCls+(lv===selectedLevel?" sel":"");
       var mark = lv<=done ? "✓" : (lv===open ? "▶" : "🔒");
       var label = LEVEL_TITLES[lv] ? LEVEL_TITLES[lv] : "Level";
-      b.innerHTML=mark+" "+lv+"<small>"+label+"</small>";
+      var lvStars=bonus.stars[wheelLeg+":"+cat.id+":"+lv]||0;
+      b.innerHTML=mark+" "+lv+"<small>"+label+"</small>"+
+        (lvStars?'<small class="lvl-stars">'+"⭐".repeat(lvStars)+"</small>":"");
       b.setAttribute("aria-label","Level "+lv+(lv<=done?", completed":lv===open?", unlocked":", locked"));
       if(lv>open){ b.disabled=true; }
       else b.addEventListener("click",function(){ selectedLevel=lv; renderLevelPanel(); });
@@ -6538,10 +6734,16 @@ function coinToast(msg){
   clearTimeout(toastTimer);
   toastTimer=setTimeout(function(){ el.hidden=true; },2600);
 }
+function isWeekend(){
+  var d=new Date().getDay();
+  return d===0||d===6; /* v54: Saturday + Sunday, double coins */
+}
 function earnCoins(n,why){
+  if(isWeekend()) n*=2;
   wallet.coins+=n; updateCoinUI();
-  if(why) coinToast("🪙 +"+n+" coins — "+why);
+  if(why) coinToast("🪙 +"+n+" coins — "+why+(isWeekend()?" 🎉 Weekend ×2!":""));
   saveRemembered();
+  return n;
 }
 function spendCoins(n){
   if(wallet.coins<n) return false;
@@ -6613,6 +6815,13 @@ function updatePowerUI(){
   var inQuiz=state && state.phase==="timing" && !state.locked;
   $("fiftyBtn").disabled=!inQuiz || (state && state.fiftyUsedIdx===state.idx);
   $("skipBtn").disabled=!inQuiz;
+  /* v54 earned bonuses: visible only while owned */
+  $("extraTimeBtn").hidden=bonus.extraTime<=0;
+  $("extraTimeCount").textContent="×"+bonus.extraTime;
+  $("extraTimeBtn").disabled=!inQuiz || (state && state.timeBonusUsed);
+  $("hintBonusBtn").hidden=bonus.hint<=0;
+  $("hintBonusCount").textContent="×"+bonus.hint;
+  $("hintBonusBtn").disabled=!inQuiz || (state && state.hintBonusUsed);
 }
 function useFifty(){
   if(!state || state.locked || state.phase!=="timing") return;
@@ -6670,7 +6879,338 @@ function doSecondChanceRetry(){
 }
 function declineSecondChance(){
   $("secondChance").hidden=true;
-  if(state) finish();
+  if(state){
+    var loss=chargeWrongAnswer(); /* v54: giving up pays the loss */
+    if(loss>0) coinToast("🪙 −"+loss+" coins");
+    finish();
+  }
+}
+/* ================= v54 BONUSES =================
+   Three systems, all feeding the same wallet:
+   1. Daily bonus + day streak — claim once a day on a 7-day
+      ladder (50 to 300 coins, day 7 also a free prize spin);
+      miss a day and the ladder restarts at day 1.
+   2. Streak points — 3/5/7/10 correct in a row pays bonus points
+      straight into the level score (see answer()).
+   3. Prize wheel — a free spin after every finished level and
+      on day 7 of the daily ladder; extra spins for coins or an ad.
+      Prizes: coins, 50/50, Skip, extra life, double points on
+      the next level, and a rare 500-coin jackpot.
+   Bonus state rides in the Remember-me snapshot like the wallet,
+   so it persists exactly where progress persists. */
+var bonus={lastClaim:"",dayStreak:0,spins:0,doubleNext:false,extraTime:0,hint:0,stars:{}};
+var DAILY_REWARDS=[50,75,100,125,150,200,300];
+var STREAK_POINTS={3:25,5:50,7:75,10:150};
+function dayKey(d){
+  d=d||new Date();
+  return d.getFullYear()+"-"+pad2(d.getMonth()+1)+"-"+pad2(d.getDate());
+}
+function dailyState(){
+  var today=dayKey();
+  var y=new Date(); y.setDate(y.getDate()-1);
+  if(bonus.lastClaim===today)
+    return {ready:false,streak:bonus.dayStreak,day:((bonus.dayStreak-1)%7)+1};
+  var streak = bonus.lastClaim===dayKey(y) ? bonus.dayStreak+1 : 1;
+  return {ready:true,streak:streak,day:((streak-1)%7)+1};
+}
+function updateBonusUI(){
+  var ds=dailyState();
+  $("dailyBadge").hidden=!ds.ready;
+  $("dailyBtnSub").textContent= ds.ready
+    ? "Day "+ds.day+" · 🪙 "+DAILY_REWARDS[ds.day-1]+" waiting!"
+    : "🔥 Day "+ds.streak+" streak · back tomorrow!";
+  $("prizeBadge").hidden=bonus.spins<=0;
+  $("prizeBadge").textContent=bonus.spins;
+  $("prizeBtnSub").textContent= bonus.spins>0
+    ? "🎡 "+bonus.spins+" free spin"+(bonus.spins>1?"s":"")+"!"
+    : bonus.doubleNext ? "⭐×2 next level ready!"
+    : isWeekend() ? "🎉 Weekend: double coins!" : "Win coins & more!";
+  var psb=$("prizeSpinBtn");
+  if(psb){
+    if(bonus.spins<=0) psb.hidden=true;
+    else psb.textContent=((lastResult&&!lastResult.perfect)?"🍀 Lucky Spin ×":"🎡 Free Prize Spin ×")+bonus.spins+"!";
+  }
+  var ts=totalStars();
+  $("starFill").style.width=Math.min(100,ts/30*100)+"%";
+  $("starBar").querySelector("span").innerHTML= ts>=30
+    ? "⭐ <b>"+ts+"</b> · 🦁 Golden Lion unlocked!"
+    : "⭐ <b>"+ts+"</b>/30 · 🦁 Golden Lion";
+}
+/* --- Daily bonus --- */
+function renderDailyModal(){
+  var ds=dailyState();
+  $("dailyStreakLine").textContent="🔥 Day "+ds.streak+(ds.ready?"":" ✓");
+  var html="";
+  for(var i=1;i<=7;i++){
+    var cls="daily-day"+(i===7?" big":"")+
+      ((i<ds.day||(!ds.ready&&i<=ds.day))?" done":"")+
+      ((ds.ready&&i===ds.day)?" today":"");
+    html+='<div class="'+cls+'"><div class="d-lbl">Day '+i+'</div>'+
+      '<div class="d-ico">'+(i===7?"👑":"🪙")+'</div>'+
+      '<div class="d-amt">'+DAILY_REWARDS[i-1]+(i===7?"+🎡":"")+'</div></div>';
+  }
+  $("dailyDays").innerHTML=html;
+  var btn=$("dailyClaimBtn");
+  btn.textContent= ds.ready ? "🎁 Claim 🪙 "+(DAILY_REWARDS[ds.day-1]*(isWeekend()?2:1))+"!"+(isWeekend()?" 🎉×2":"")
+    : bonus.spins>0 ? "🎡 Free Prize Spin ×"+bonus.spins+"!"
+    : "▶ Play!";
+}
+function openDaily(){ renderDailyModal(); $("dailyModal").hidden=false; }
+function closeDaily(){ $("dailyModal").hidden=true; }
+function claimDaily(){
+  var ds=dailyState();
+  if(!ds.ready){ closeDaily(); if(bonus.spins>0) openPrize(); return; }
+  bonus.lastClaim=dayKey(); bonus.dayStreak=ds.streak;
+  if(ds.day===7) bonus.spins+=1;
+  var coins=earnCoins(DAILY_REWARDS[ds.day-1],"day "+ds.day+" bonus!"); /* saves the snapshot */
+  if(ds.day===7) coinToast("👑 Day 7! 🪙 +"+coins+" and a free 🎡 spin!");
+  updateBonusUI(); renderDailyModal();
+  sfx("celebrate"); burst(ds.day===7?220:120);
+}
+function maybeShowDaily(){
+  updateBonusUI();
+  if(dailyState().ready) openDaily();
+}
+/* --- Prize wheel --- */
+var PRIZES=[
+  {ico:"🪙",label:"50",    kind:"coins", n:50,  color:"#f5a623",w:20},
+  {ico:"✂️",label:"50/50", kind:"fifty", n:1,   color:"#12b5d6",w:14},
+  {ico:"🪙",label:"100",   kind:"coins", n:100, color:"#ff5d8f",w:14},
+  {ico:"❤️",label:"Life",  kind:"lives", n:1,   color:"#37d67a",w:12},
+  {ico:"🪙",label:"25",    kind:"coins", n:25,  color:"#9b6bff",w:20},
+  {ico:"⏭️",label:"Skip",  kind:"skips", n:1,   color:"#2ee6c8",w:12},
+  {ico:"⭐",label:"×2 next",kind:"double",n:1,   color:"#ffc93c",w:6},
+  {ico:"👑",label:"500",   kind:"coins", n:500, color:"#ff4747",w:2}
+];
+var prizeRotation=0, prizeSpinning=false, prizeBuilt=false;
+function buildPrizeWheel(){
+  var seg=360/PRIZES.length, svg="";
+  svg+='<circle cx="200" cy="200" r="196" fill="#1c0b33" stroke="#ffc93c" stroke-width="5"/>';
+  for(var b=0;b<24;b++){
+    var bp=polar(200,200,186,b*15);
+    svg+='<circle cx="'+bp[0].toFixed(1)+'" cy="'+bp[1].toFixed(1)+'" r="5" fill="'+(b%2?"#ffe27a":"#ff5d8f")+'"/>';
+  }
+  svg+='<g id="prizeRotor">';
+  PRIZES.forEach(function(p,i){
+    var a0=i*seg, a1=a0+seg, mid=a0+seg/2;
+    var p0=polar(200,200,172,a0), p1=polar(200,200,172,a1);
+    svg+='<path d="M200 200 L'+p0[0].toFixed(1)+' '+p0[1].toFixed(1)+
+         ' A172 172 0 0 1 '+p1[0].toFixed(1)+' '+p1[1].toFixed(1)+' Z" fill="'+p.color+
+         '" stroke="#1c0b33" stroke-width="3"/>';
+    var flip=(mid>90 && mid<270), rot=flip?mid+90:mid-90;
+    var ep=polar(200,200,132,mid), lp=polar(200,200,92,mid);
+    svg+='<text x="'+ep[0].toFixed(1)+'" y="'+ep[1].toFixed(1)+'" text-anchor="middle" dominant-baseline="middle" font-size="34" transform="rotate('+rot+' '+ep[0].toFixed(1)+' '+ep[1].toFixed(1)+')">'+p.ico+'</text>';
+    svg+='<text x="'+lp[0].toFixed(1)+'" y="'+lp[1].toFixed(1)+'" text-anchor="middle" dominant-baseline="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="19" fill="#1c0b33" transform="rotate('+rot+' '+lp[0].toFixed(1)+' '+lp[1].toFixed(1)+')">'+esc(p.label)+'</text>';
+  });
+  svg+='</g>';
+  svg+='<circle cx="200" cy="200" r="50" fill="#ffc93c" stroke="#1c0b33" stroke-width="4"/>';
+  svg+='<text x="200" y="202" text-anchor="middle" dominant-baseline="middle" font-size="42">🎁</text>';
+  $("prizeSvg").innerHTML=svg;
+  prizeBuilt=true;
+  applyPrizeRotation();
+}
+function applyPrizeRotation(){
+  var r=$("prizeRotor");
+  if(r) r.style.transform="rotate("+prizeRotation+"deg)";
+}
+function renderPrizeModal(){
+  var btn=$("prizeSpinNowBtn");
+  btn.disabled=prizeSpinning||bonus.spins<=0;
+  btn.textContent= bonus.spins>0 ? "🎡 SPIN! ×"+bonus.spins : "🎡 No free spins";
+  $("prizeAltRow").hidden=prizeSpinning;
+  $("prizeCoinBtn").disabled=wallet.coins<100;
+  $("prizeAdBtn").textContent=(wallet.adsRemoved||wallet.vip)
+    ? "👑 Free spin" : "📺 Ad · Free spin";
+  $("prizeCloseBtn").disabled=prizeSpinning;
+  updateBonusUI();
+}
+function openPrize(){
+  if(!prizeBuilt) buildPrizeWheel();
+  $("prizeResult").textContent="";
+  renderPrizeModal();
+  $("prizeModal").hidden=false;
+}
+function closePrize(){ if(!prizeSpinning) $("prizeModal").hidden=true; }
+function pickPrize(){
+  var total=0,i;
+  PRIZES.forEach(function(p){ total+=p.w; });
+  var r=Math.random()*total;
+  for(i=0;i<PRIZES.length;i++){ r-=PRIZES[i].w; if(r<0) return i; }
+  return 0;
+}
+function spinPrize(free){
+  if(prizeSpinning) return;
+  if(free){ if(bonus.spins<=0) return; bonus.spins-=1; }
+  saveRemembered(); updateBonusUI();
+  prizeSpinning=true;
+  $("prizeResult").textContent="";
+  renderPrizeModal();
+  var idx=pickPrize(), seg=360/PRIZES.length;
+  var jitter=(Math.random()*2-1)*(seg/2-7);
+  var targetMod=((-(idx*seg+seg/2)+jitter)%360+360)%360;
+  var curMod=((prizeRotation%360)+360)%360;
+  var delta=((targetMod-curMod)%360+360)%360;
+  var reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var dur=reduced?1400:4600;
+  prizeRotation+=(reduced?2:5)*360+delta;
+  var rotor=$("prizeRotor");
+  rotor.style.transition="transform "+dur+"ms cubic-bezier(.12,.8,.08,1)";
+  applyPrizeRotation();
+  var t0=Date.now();
+  (function tickLoop(){
+    if(!prizeSpinning) return;
+    var p=(Date.now()-t0)/dur;
+    if(p>=1) return;
+    sfx("wheelTick",1-p);
+    setTimeout(tickLoop,60+340*p*p);
+  })();
+  setTimeout(function(){
+    prizeSpinning=false;
+    rotor.style.transition="none";
+    awardPrize(PRIZES[idx]);
+    renderPrizeModal();
+  },dur+60);
+}
+function awardPrize(p){
+  var msg;
+  if(p.kind==="coins"){
+    var gotCoins=earnCoins(p.n,p.n>=500?"JACKPOT!":"prize wheel!");
+    msg=p.ico+" +"+gotCoins+" coins!";
+  }else if(p.kind==="double"){
+    bonus.doubleNext=true; saveRemembered();
+    msg="⭐ Double points next level!";
+    coinToast(msg);
+  }else{
+    wallet[p.kind]+=p.n; updatePowerUI(); saveRemembered();
+    msg=p.ico+" "+(p.kind==="lives"?"Extra life":p.kind==="fifty"?"50/50":"Skip")+" won!";
+    coinToast(msg);
+  }
+  $("prizeResult").textContent=msg;
+  sfx(p.n>=500?"celebrate":"land");
+  burst(p.n>=500?260:130);
+  updateBonusUI();
+}
+/* --- Wrong answers cost coins, more on higher levels ---
+   Level 1: -10, level 2: -20 ... level 10: -100, never below
+   zero. The streak resets too (see answer()). A last-question
+   second chance is charged only if the player gives up or the
+   retry also fails — never twice for one question. */
+function coinLossFor(level){ return level*10; }
+function chargeWrongAnswer(){
+  var loss=Math.min(wallet.coins,coinLossFor(state.level));
+  if(loss>0){ wallet.coins-=loss; updateCoinUI(); }
+  saveRemembered();
+  return loss;
+}
+/* --- Earned level bonuses ---
+   Clearing a level (10/10) banks one ⏰ +10 seconds and one
+   💡 Hint for later questions. The player activates each with
+   its big gold button in the power row, one of each per
+   question, whenever a question feels hard. */
+function useExtraTime(){
+  if(!state || state.locked || state.phase!=="timing") return;
+  if(bonus.extraTime<=0 || state.timeBonusUsed) return;
+  bonus.extraTime-=1; state.timeBonusUsed=true;
+  state.remainingMs+=10000;
+  if(state.deadline!=null && state.segmentStart!=null)
+    state.deadline+=10000;
+  $("timerSec").textContent=Math.round((state.timeMs+10000)/1000)+"s";
+  $("timer").classList.remove("danger");
+  coinToast("⏰ +10 seconds!");
+  sfx("land"); saveRemembered(); updatePowerUI();
+}
+function hintMask(text){
+  return String(text).split(" ").map(function(w){
+    if(!w) return w;
+    return w.charAt(0)+w.slice(1).replace(/[A-Za-z0-9]/g,"•");
+  }).join(" ");
+}
+function useHintBonus(){
+  if(!state || state.locked || state.phase!=="timing") return;
+  if(bonus.hint<=0 || state.hintBonusUsed) return;
+  bonus.hint-=1; state.hintBonusUsed=true;
+  var item=state.items[state.idx];
+  var fb=$("feedback");
+  fb.className="feedback";
+  fb.innerHTML='<div class="sub"><span class="hint-pill">💡 '+
+    esc(hintMask(item.a[item.correct]))+"</span></div>";
+  sfx("land"); saveRemembered(); updatePowerUI();
+}
+/* --- Level stars: 1-3 per level by score, best run kept.
+   30 stars unlock the Golden Lion figure. --- */
+function totalStars(){
+  var t=0;
+  for(var k in bonus.stars) t+=Math.min(3,bonus.stars[k]||0);
+  return t;
+}
+function starsForScore(score){
+  return score>=1800?3:score>=1300?2:score>=800?1:0;
+}
+/* --- Mystery Box: 5 correct in a row, pick one of three --- */
+var MYSTERY_POOL=[
+  {ico:"🪙",label:"50 coins", kind:"coins",n:50},
+  {ico:"🪙",label:"100 coins",kind:"coins",n:100},
+  {ico:"🪙",label:"150 coins",kind:"coins",n:150},
+  {ico:"⏰",label:"+10s",     kind:"extraTime",n:1},
+  {ico:"💡",label:"Hint",     kind:"hint",n:1},
+  {ico:"✂️",label:"50/50",    kind:"fifty",n:1},
+  {ico:"⏭️",label:"Skip",     kind:"skips",n:1},
+  {ico:"❤️",label:"Life",     kind:"lives",n:1},
+  {ico:"🎡",label:"Free spin",kind:"spins",n:1}
+];
+var mysteryCb=null, mysteryPrizes=[], mysteryPicked=false;
+function openMystery(cb){
+  mysteryCb=cb; mysteryPicked=false;
+  if(state) state.mysteryOpen=true;
+  var pool=MYSTERY_POOL.slice();
+  mysteryPrizes=[];
+  for(var i=0;i<3;i++)
+    mysteryPrizes.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0]);
+  $("mysteryBoxes").innerHTML=mysteryPrizes.map(function(p,i){
+    return '<button type="button" class="mystery-box" data-box="'+i+'" aria-label="Mystery box '+(i+1)+'">🎁</button>';
+  }).join("");
+  $("mysteryResult").textContent="";
+  $("mysteryContinueBtn").hidden=true;
+  $("mysteryModal").hidden=false;
+  sfx("fanfare");
+}
+function pickMystery(i){
+  if(mysteryPicked) return;
+  mysteryPicked=true;
+  var p=mysteryPrizes[i], msg;
+  if(p.kind==="coins"){
+    var got=earnCoins(p.n,"mystery box!");
+    msg=p.ico+" +"+got+" coins!";
+  }else if(p.kind==="extraTime"||p.kind==="hint"){
+    bonus[p.kind]=Math.min(5,bonus[p.kind]+1); saveRemembered();
+    msg=p.ico+" "+p.label+" banked!";
+    coinToast(msg);
+  }else if(p.kind==="spins"){
+    bonus.spins+=1; saveRemembered(); updateBonusUI();
+    msg="🎡 Free prize spin!";
+    coinToast(msg);
+  }else{
+    wallet[p.kind]+=1; updatePowerUI(); saveRemembered();
+    msg=p.ico+" "+p.label+" won!";
+    coinToast(msg);
+  }
+  var boxes=$("mysteryBoxes").children;
+  for(var j=0;j<boxes.length;j++){
+    boxes[j].disabled=true;
+    boxes[j].classList.add("opened");
+    if(j!==i) boxes[j].classList.add("dim");
+    boxes[j].innerHTML='<span class="m-ico">'+mysteryPrizes[j].ico+'</span>'+esc(mysteryPrizes[j].label);
+  }
+  $("mysteryResult").textContent=msg;
+  $("mysteryContinueBtn").hidden=false;
+  sfx("celebrate"); burst(140);
+  updatePowerUI();
+}
+function closeMystery(){
+  $("mysteryModal").hidden=true;
+  if(state) state.mysteryOpen=false;
+  var cb=mysteryCb; mysteryCb=null;
+  if(cb) cb();
 }
 /* Shop: coin packs, power-up bundles, Remove Ads, VIP. Demo
    checkout grants instantly and says so; real payments plug into
@@ -6856,6 +7396,7 @@ function show(id){
 }
 function cancelGameTimers(){
   gameToken=gameToken+1;
+  mysteryCb=null; $("mysteryModal").hidden=true;
   pendingAdvance=null; pendingClockStart=null;
   clearTimeout(nextTimer); clearTimeout(graceTimer);
   cancelAnimationFrame(rafId); stopVoice();
@@ -6891,11 +7432,23 @@ function startLevel(leg,cat,level,challengeScore,matchOpp){
           timeMs:25000, remainingMs:25000, /* fixed 25s, renderQuestion */
           qActiveBase:0, hearLeft:2, activeMs:0,
           secondChanceUsed:false, prevStreak:0, fiftyUsedIdx:-1,
-          skipBonusZero:false, doubled:false,
+          skipBonusZero:false, doubled:false, streakBonus:0, doublePoints:false,
+          /* v54: one Golden Question per solo level (double points,
+             15s); Mystery Box once per level at 5 in a row */
+          goldenIdx:(matchOpp||challengeScore!=null)?-1:1+Math.floor(Math.random()*8),
+          mysteryUsed:false, mysteryPending:false, mysteryOpen:false,
           match: matchOpp ? match : null };
   $("legLbl").textContent=LEGS[leg].glyph;
   $("catLbl").textContent=cat.name+" · L"+level+" · "+difficultyName(level)+
     (challengeOnly||matchOpp?" · ⚔️":"");
+  /* v54 prize wheel: a banked double-points prize is spent on
+     this level (solo only — never in a match or challenge jump). */
+  if(bonus.doubleNext && !challengeOnly && !matchOpp){
+    bonus.doubleNext=false; state.doublePoints=true;
+    saveRemembered(); updateBonusUI();
+    setTimeout(function(){ coinToast("⭐ DOUBLE POINTS this level!"); },350);
+  }
+  $("doublePill").hidden=!state.doublePoints;
   buildDots(); updateHead(); updateActiveClock(0); show("screen-quiz");
   if(state.match) setupRaceUI();
   renderQuestion();
@@ -6909,6 +7462,7 @@ function updateHead(){
   $("scoreN").textContent=state.score;
   $("streakPill").hidden = state.streak<2;
   $("streakN").textContent=state.streak;
+  $("streakPill").classList.toggle("onfire",state.streak>=5);
 }
 function updateActiveClock(extraMs){
   var base=state?state.activeMs:0;
@@ -6937,14 +7491,21 @@ function renderQuestion(){
   state.clockGen=state.clockGen+1;
   clearTimeout(state.clockFallback); state.clockFallback=null;
   var clockGen=state.clockGen;
-  /* Fixed 25-second clock for every question (v50). */
-  state.timeMs=questionTimeMs(item);
+  /* Fixed 25-second clock (v50) — except the Golden Question:
+     15 seconds, double points (v54). */
+  var golden=state.idx===state.goldenIdx;
+  state.timeMs=golden?15000:questionTimeMs(item);
+  $("quizCard").classList.toggle("golden",golden);
   state.remainingMs=state.timeMs;
   $("timerSec").textContent=Math.round(state.timeMs/1000)+"s";
   state.qActiveBase=0;
   state.hearLeft=2;
+  state.timeBonusUsed=false;   /* v54: one ⏰ per question */
+  state.hintBonusUsed=false;   /* v54: one 💡 per question */
   updateActiveClock(0);
-  $("qTag").textContent=LEGS[state.leg].tag+"  ·  "+state.cat.name+" · Level "+state.level;
+  $("qTag").textContent= golden
+    ? "🌟 GOLDEN QUESTION · ×2 points · 15s"
+    : LEGS[state.leg].tag+"  ·  "+state.cat.name+" · Level "+state.level;
   $("question").innerHTML=item.q;
   $("feedback").className="feedback"; $("feedback").innerHTML="";
   $("reveal").hidden=true; $("reveal").innerHTML="";
@@ -7048,12 +7609,22 @@ function beginQuestionClock(token,idx,clockGen){
      on the same 25 seconds as the player. */
   if(state.match) scheduleOpponentAnswer(idx,state.timeMs);
   startTimerSegment(token,idx);
-  /* Hard timeout backstop if rAF is throttled in a background tab. */
-  setTimeout(function(){
-    if(state && state.token===token && state.idx===idx &&
-       state.clockGen===clockGen &&
-       state.phase==="timing" && !state.locked) answer(-1);
-  },state.timeMs+800);
+  /* Hard timeout backstop if rAF is throttled in a background tab.
+     Re-arms itself while an ⏰ +10s bonus has pushed the deadline
+     out, so extra time is never cut short by the backstop. */
+  (function backstop(){
+    var wait=state.deadline ? state.deadline-performance.now()+800
+                             : state.timeMs+800;
+    setTimeout(function(){
+      if(!state || state.token!==token || state.idx!==idx ||
+         state.clockGen!==clockGen ||
+         state.phase!=="timing" || state.locked) return;
+      if(state.deadline && performance.now()<state.deadline-100){
+        backstop(); return;
+      }
+      answer(-1);
+    },Math.max(200,wait));
+  })();
 }
 function hearAgain(token,idx){
   if(!state || state.token!==token || state.idx!==idx || state.locked) return;
@@ -7092,7 +7663,7 @@ function startTimerSegment(token,idx){
     var now=performance.now();
     if(!state || state.token!==token || state.idx!==idx) return;
     if(state.locked || state.phase!=="timing") return;
-    var left=Math.max(0,state.deadline-now), frac=left/state.timeMs;
+    var left=Math.max(0,state.deadline-now), frac=Math.min(1,left/state.timeMs);
     updateActiveClock(state.qActiveBase+Math.min(state.remainingMs,now-state.segmentStart));
     $("barFill").style.width=(frac*100)+"%";
     $("sandTop").setAttribute("y", 4+(1-frac)*17);
@@ -7144,19 +7715,39 @@ function answer(pick){
   updateActiveClock(0);
   state.phase="revealed";
   $("screen-quiz").classList.add("revealed");
-  var gained=0, bonus=0;
+  var gained=0, bonus=0, streakPts=0, coinLoss=0, coinsEarned=0, goldenHit=false;
   state.prevStreak=state.streak;
   /* v38: last-question second chance — the answer stays hidden
      until the player chooses, so the retry is real. */
   var scEligible=secondChanceEligible(ok);
   if(ok){
-    bonus=state.skipBonusZero?0:Math.round(left/state.timeMs*SPEED_BONUS_MAX);
+    bonus=state.skipBonusZero?0:Math.min(SPEED_BONUS_MAX,
+      Math.round(left/state.timeMs*SPEED_BONUS_MAX));
     state.skipBonusZero=false;
     gained=BASE_POINTS+bonus; state.score+=gained; state.bonus+=bonus;
     state.correct=state.correct+1; state.streak=state.streak+1;
     state.best=Math.max(state.best,state.streak);
-    earnCoins(5); /* coins for every correct answer */
-  }else{ state.streak=0; }
+    /* v54 streak points: 3/5/7/10 in a row pays straight into
+       the score; 5+ is ON FIRE. */
+    streakPts=STREAK_POINTS[state.streak]||0;
+    if(streakPts){
+      state.score+=streakPts; state.streakBonus+=streakPts; gained+=streakPts;
+    }
+    /* v54 Golden Question: everything this question earned, doubled */
+    goldenHit=state.idx===state.goldenIdx;
+    if(goldenHit){ state.score+=gained; gained*=2; }
+    /* v54 Mystery Box at 5 in a row, once per level */
+    if(state.streak===5 && !state.mysteryUsed){
+      state.mysteryUsed=true; state.mysteryPending=true;
+    }
+    coinsEarned=earnCoins(5); /* coins for every correct answer */
+  }else{
+    state.streak=0;
+    /* v54: a wrong answer (or timeout) costs coins — level x 10.
+       Second-chance questions are charged on decline/retry-fail
+       instead, so one question never charges twice. */
+    if(!scEligible) coinLoss=chargeWrongAnswer();
+  }
   state.history.push({q:item.q.replace(/<[^>]+>/g,""), ok:ok, activeMs:qActiveMs,
     right:item.a[item.correct], yours: pick>=0?item.a[pick]:null});
   /* Tension rule: the correct answer is revealed ONLY on a wrong
@@ -7171,7 +7762,7 @@ function answer(pick){
     else btns[i].classList.add("dim");
   }
   var vbtn=$("voiceBtn"); if(vbtn) vbtn.disabled=true;
-  $("barFill").style.width=(ok?left/state.timeMs*100:0)+"%";
+  $("barFill").style.width=(ok?Math.min(100,left/state.timeMs*100):0)+"%";
   $("timer").classList.remove("danger");
   $("timerWarn").textContent = ok ? "🎉 CORRECT!" : "⏳ TIME IS RUNNING OUT!";
   if(state.leg!=="music" && !ok && !scEligible){
@@ -7185,9 +7776,12 @@ function answer(pick){
   if(ok){
     fb.className="feedback good";
     fb.innerHTML='<div class="big">🎉 +'+gained+'</div><div class="sub">'+
-      '<span class="speed">⚡ Speed +'+bonus+'</span> <span class="speed">🪙 +5</span>'+
-      (state.streak>=3?' <span class="streak-fb">🔥×'+state.streak+"</span>":"")+"</div>";
-    sfx("correct"); burst(26);
+      '<span class="speed">⚡ Speed +'+bonus+'</span> <span class="speed">🪙 +'+coinsEarned+'</span>'+
+      (goldenHit?' <span class="golden-pill">🌟 GOLDEN ×2</span>':"")+
+      (streakPts?' <span class="streak-bonus">🔥×'+state.streak+(state.streak>=5?" ON FIRE!":"")+" +"+streakPts+"</span>"
+        :state.streak>=3?' <span class="streak-fb">🔥×'+state.streak+"</span>":"")+"</div>";
+    if(streakPts){ sfx(state.streak>=5?"fanfare":"land"); burst(state.streak>=10?160:80); }
+    else { sfx("correct"); burst(26); }
   }else if(scEligible){
     fb.className="feedback bad";
     fb.innerHTML='<div class="big">'+(pick<0?"⏳ Time's up!":"😬 So close!")+'</div>'+
@@ -7195,7 +7789,8 @@ function answer(pick){
   }else{
     fb.className="feedback bad";
     fb.innerHTML='<div class="big">'+(pick<0?"⏳ Time's up!":"✗")+'</div>'+
-      '<div class="sub">✓ <b>'+esc(item.revealText||item.a[item.correct])+"</b></div>";
+      '<div class="sub">✓ <b>'+esc(item.revealText||item.a[item.correct])+"</b>"+
+      (coinLoss>0?' <span class="coin-loss">🪙 −'+coinLoss+"</span>":"")+"</div>";
     sfx("wrong");
   }
   updateHead();
@@ -7226,6 +7821,14 @@ function answer(pick){
        voice is missing or errors out instantly. */
     var wait=minRevealMs-(Date.now()-revealStart);
     if(wait>0){ clearTimeout(nextTimer); nextTimer=setTimeout(advance,wait); return; }
+    /* v54 Mystery Box pauses the game between questions; the
+       watchdog and mute paths funnel through here too and wait. */
+    if(state.mysteryOpen) return;
+    if(state.mysteryPending){
+      state.mysteryPending=false;
+      openMystery(function(){ advance(); });
+      return;
+    }
     advanced=true; pendingAdvance=null; clearTimeout(nextTimer);
     state.idx=state.idx+1;
     if(state.idx>=10) finish(); else renderQuestion();
@@ -7254,6 +7857,19 @@ function finish(){
   var leg=state.leg, cat=state.cat, level=state.level;
   var perfect = state.correct===10;
   var challengeOnly = !!state.challengeOnly;
+  /* v54 prize wheel: banked double points doubles the whole level
+     score (streak points included) before anything is recorded.
+     Every finished level earns a free prize spin; clearing it
+     (10/10) also banks ⏰ +10s and 💡 Hint for later questions. */
+  if(state.doublePoints && state.score>0) state.score*=2;
+  if(!challengeOnly){
+    bonus.spins+=1;
+    if(!perfect) bonus.spins+=1; /* v54 Lucky Spin consolation */
+    if(perfect){
+      bonus.extraTime=Math.min(5,bonus.extraTime+1);
+      bonus.hint=Math.min(5,bonus.hint+1);
+    }
+  }
   if(!challengeOnly){
     sessionScore+=state.score; sessionCorrect+=state.correct;
     if(perfect) recordBestLevel(leg,cat.id,level,state.score,state.correct,state.activeMs,state.bonus);
@@ -7271,19 +7887,25 @@ function finish(){
     if(titleFor(leg,level)!==titleFor(leg,before)) titleUnlocked=titleFor(leg,level);
   }
   var done=completedIn(leg,cat.id);
+  /* v54 level stars by score (best run kept); 30 unlock the lion */
+  var starsRun=challengeOnly?0:starsForScore(state.score);
+  var starKey=leg+":"+cat.id+":"+level;
+  var starsBefore=totalStars();
+  if(starsRun>(bonus.stars[starKey]||0)) bonus.stars[starKey]=starsRun;
+  var lionUnlocked=starsBefore<30 && totalStars()>=30;
   lastResult={ leg:leg, catId:cat.id, catName:cat.name, level:level, score:state.score,
                correct:state.correct, bonus:state.bonus, title:titleFor(leg,done),
                activeMs:state.activeMs, catActiveMs:catTot.activeMs, catScore:catTot.score,
                catCorrect:catTot.correct, catLevelsTimed:catTot.levels,
                sessionActiveMs:sessionActiveMs, categoryCleared:categoryCleared,
-               challengeOnly:challengeOnly,
+               challengeOnly:challengeOnly, perfect:perfect, stars:starsRun,
                entryKey:entry?entry.key:null, rank:entry?rankOfEntry(entry.key):null };
   var head,msg;
   if(perfect && level===10 && !challengeOnly){
     head="🌟 SUPERSTAR! 🌟";
     msg="10/10! 🏆";
   }else if(perfect){
-    head="🎉 Perfect!";
+    head="🌟 PERFECT! 🌟";
     msg=titleUnlocked ? titleUnlocked+"!" : "10/10! 🔓";
   }else if(state.correct>=8){
     head="😬 So close!";
@@ -7307,6 +7929,10 @@ function finish(){
   if(perfect){ celebrateScene(level,cat.id,leg); $("trophy").hidden=true; }
   else{ $("celebrate").hidden=true; $("celebrate").innerHTML=""; $("trophy").hidden=false; }
   $("resultHead").textContent=head;
+  $("resultHead").classList.toggle("perfect-big",perfect);
+  var rs=$("resultStars");
+  rs.hidden=challengeOnly;
+  rs.textContent="⭐".repeat(starsRun)+"☆".repeat(3-starsRun);
   $("resultWhere").textContent=cat.name+" · Level "+level;
   $("titleBadge").textContent=titleFor(leg,done);
   var banner=$("unlockBanner");
@@ -7323,6 +7949,17 @@ function finish(){
   $("statStreak").textContent=state.best;
   $("statBonus").textContent="⚡+"+state.bonus;
   $("speedBonusLine").textContent="⚡ Speed bonus +"+state.bonus;
+  var sbl=$("streakBonusLine");
+  sbl.hidden=!(state.streakBonus>0);
+  sbl.textContent="🔥 Streak bonus +"+state.streakBonus+(state.best>=5?" · ON FIRE!":"");
+  var psb=$("prizeSpinBtn");
+  psb.hidden=!(bonus.spins>0);
+  psb.textContent=(perfect?"🎡 Free Prize Spin ×":"🍀 Lucky Spin ×")+bonus.spins+"!";
+  var gl=$("giftLine");
+  gl.hidden=!(perfect && !challengeOnly) && !lionUnlocked;
+  gl.textContent=lionUnlocked
+    ? "🦁 Golden Lion unlocked! ⭐30 — pick it in your profile!"
+    : "🎁 Next level: ⏰ +10s · 💡 Hint";
   $("statActiveTime").textContent=formatTime(state.activeMs);
   $("timeSummary").innerHTML = challengeOnly
     ? "⚔️ Challenge run"
@@ -7374,14 +8011,19 @@ function finish(){
   var matchOutcome = state.match ? finishMatch() : null;
   /* v38 monetization on the result: double points for any run,
      unlock the next level early after a fail, coin bonuses. */
-  $("adDoubleBtn").hidden = state.score<=0;
+  $("adDoubleBtn").hidden = state.score<=0 || !!state.doublePoints;
   $("adDoubleBtn").disabled=false;
   $("adDoubleBtn").textContent=(wallet.adsRemoved||wallet.vip)
     ? "👑 Double points ×2" : "📺 Watch ad · Double points ×2";
   $("adUnlockBtn").hidden = perfect || level>=10 || challengeOnly;
   $("adUnlockBtn").disabled=false;
   $("adUnlockBtn").textContent=((wallet.adsRemoved||wallet.vip)?"👑 Unlock Level ":"📺 Watch ad · Unlock Level ")+(level+1);
-  if(perfect && !challengeOnly) earnCoins(50,"perfect level!");
+  if(perfect && !challengeOnly) earnCoins(150,"PERFECT level!");
+  /* v54 Beatle Challenge: the winner takes coins home */
+  if(state.challengeScore!=null && state.score>state.challengeScore)
+    earnCoins(100,"Beatle Challenge win!");
+  else if(state.challengeScore!=null && state.score===state.challengeScore)
+    earnCoins(25,"Beatle Challenge draw!");
   if(matchOutcome==="win") earnCoins(40,"match win!");
   if(matchOutcome==="win") msg += " ⚔️ You beat "+match.opp.name+"!";
   else if(matchOutcome==="draw") msg += " ⚔️ Dead heat with "+match.opp.name+"!";
@@ -8156,6 +8798,10 @@ $("profileForm").addEventListener("submit",function(e){
 });
 $("avatarGrid").addEventListener("click",function(e){
   var b=e.target.closest("[data-figure]"); if(!b) return;
+  if(b.getAttribute("data-figure")==="goldlion" && totalStars()<30){
+    $("profileFeedback").textContent="🦁 Golden Lion: ⭐ "+totalStars()+"/30 — collect stars in levels!";
+    sfx("wrong"); return;
+  }
   setAvatar({character:b.getAttribute("data-figure")},"figure:"+b.getAttribute("data-figure"));
   sfx("tick");
 });
@@ -8346,10 +8992,44 @@ document.addEventListener("keydown",function(e){
   else if(k>="a"&&k<="d") idx=k.charCodeAt(0)-97;
   if(idx>=0 && idx<item.a.length) answer(idx);
 });
+/* v54 bonuses wiring */
+$("dailyBtn").addEventListener("click",function(){ unlockAudio(); openDaily(); });
+$("dailyClaimBtn").addEventListener("click",claimDaily);
+$("dailyCloseBtn").addEventListener("click",closeDaily);
+$("dailyModal").addEventListener("click",function(e){ if(e.target===this) closeDaily(); });
+$("prizeBtn").addEventListener("click",function(){ unlockAudio(); openPrize(); });
+$("prizeSpinBtn").addEventListener("click",function(){ unlockAudio(); openPrize(); });
+$("prizeSpinNowBtn").addEventListener("click",function(){ spinPrize(true); });
+$("prizeCoinBtn").addEventListener("click",function(){
+  if(prizeSpinning) return;
+  if(spendCoins(100)){ spinPrize(false); }
+  else { coinToast("🪙 Not enough coins — watch the ad instead!"); sfx("wrong"); }
+});
+$("prizeAdBtn").addEventListener("click",function(){
+  if(prizeSpinning) return;
+  watchAd("Free prize spin",function(){
+    bonus.spins+=1; saveRemembered(); spinPrize(true);
+  });
+});
+$("prizeCloseBtn").addEventListener("click",closePrize);
+$("extraTimeBtn").addEventListener("click",useExtraTime);
+$("mysteryBoxes").addEventListener("click",function(e){
+  var b=e.target.closest("[data-box]"); if(!b) return;
+  pickMystery(parseInt(b.getAttribute("data-box"),10));
+});
+$("mysteryContinueBtn").addEventListener("click",closeMystery);
+$("hintBonusBtn").addEventListener("click",useHintBonus);
+$("prizeModal").addEventListener("click",function(e){ if(e.target===this) closePrize(); });
+document.addEventListener("keydown",function(e){
+  if(e.key!=="Escape") return;
+  if(!$("dailyModal").hidden) closeDaily();
+  if(!$("prizeModal").hidden) closePrize();
+});
 renderProfile();
 renderScoreboards(null);
 updateChallengeHomeBtn();
 updateCoinUI();
+updateBonusUI();
 updateVipPriceUI(); /* v41: VIP price in the player's currency */
 /* v29: a remembered player skips the gate entirely and lands on
    the game board, recognized with "Welcome back, NAME!". */
