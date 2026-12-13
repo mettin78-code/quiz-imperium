@@ -1829,6 +1829,28 @@
   .player-form input:focus{border-color:#0ea5b7;outline-color:#0ea5b7}
   .field-label{color:#000}
   .email-hint,.player-note{color:#0b47c1}
+  /* v62: subtitle under the Quiz Imperium title in blue too —
+     bright sky blue so it stays readable on the purple. */
+  #screen-gate .gate-hero p{
+    color:#8fd8ff;
+    text-shadow:0 2px 10px rgba(24,0,64,.75);
+  }
+  /* v63: calendar button in blue to match the blue field text —
+     gold rim keeps it in the cream/gold card, and the raised
+     edge + pointer make it read as tappable. Clicking it opens
+     the spinning birthday calendar (wireBirthdayField). */
+  .birth-pick{
+    background:var(--gloss),linear-gradient(180deg,#4db8ff,#0b47c1);
+    border:2.5px solid #e8b84b;color:#fff;cursor:pointer;
+    box-shadow:inset 0 2px 0 rgba(255,255,255,.55),0 5px 0 #07306e,
+      0 12px 24px rgba(11,71,193,.4);
+    touch-action:manipulation;-webkit-tap-highlight-color:transparent;
+  }
+  .birth-pick:hover{filter:brightness(1.08)}
+  .birth-pick:active{transform:translateY(3px);filter:brightness(1.05);
+    box-shadow:inset 0 2px 0 rgba(255,255,255,.55),0 2px 0 #07306e,
+      0 8px 16px rgba(11,71,193,.4)}
+  .birth-pick:focus-visible{outline:3px solid #0b47c1;outline-offset:2px}
   .player-feedback{color:#0b7d5e}
   .player-feedback.age-blocked,#playerFeedback.guest-hint{color:#c2255c}
   .remember-row{
@@ -2793,7 +2815,7 @@
      v42: full content-sensitivity audit of all 8,400 entries + 320 curated
      facts. War and history stay factual and respectful; difficulty and
      same-family decoy rules unchanged. -->
-  <footer class="app-footer">👑 Quiz Imperium · v61</footer>
+  <footer class="app-footer">👑 Quiz Imperium · v63</footer>
 </div>
 
 <!-- v54 DAILY BONUS: 7-day ladder, miss a day and it restarts. -->
