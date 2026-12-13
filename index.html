@@ -42,7 +42,7 @@
   button{font:inherit; cursor:pointer; min-height:44px}
   [hidden]{display:none!important}
   button:focus-visible{outline:3px solid var(--turq); outline-offset:3px}
-  .wrap{position:relative; z-index:1; max-width:880px; margin:0 auto; padding:10px 14px 36px}
+  .wrap{position:relative; z-index:1; max-width:880px; margin:0 auto; padding:10px 14px 88px} /* bottom room for the floating 🎵 button */
   /* ---------- PARTY BACKGROUNDS (quiz screen) ----------
      Like the Instagram Reels: 10 festive themes rotate per question
      (body[data-party] = question index). Rich stage-light gradients,
@@ -198,6 +198,24 @@
   #profileSoundSlot .icon-btn{width:auto;padding:0 16px;border-radius:999px;gap:7px;min-height:44px}
   #profileSoundSlot #muteLbl{display:inline}
   .icon-btn:active{transform:scale(.95)}
+  /* v58: floating music toggle, visible on every menu screen
+     (gate, home, wheel, versus, shop, result) but never during a
+     question, where the music is off anyway. Sits above the
+     phone's bottom bar; modals cover it while a bonus is chosen. */
+  .music-btn{
+    position:fixed;right:14px;z-index:40;
+    bottom:calc(max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)) + 14px);
+    width:52px;height:52px;min-height:52px;border-radius:50%;padding:0;
+    border:1.5px solid var(--line);background:rgba(36,16,74,.88);color:var(--ink);
+    font-size:1.35rem;line-height:1;box-shadow:0 10px 26px rgba(0,0,0,.45);
+    backdrop-filter:blur(6px);
+  }
+  .music-btn:active{transform:scale(.94)}
+  .music-btn.off{opacity:.6;filter:grayscale(1)}
+  .music-btn.off::after{
+    content:"";position:absolute;left:9px;right:9px;top:50%;height:3px;
+    border-radius:2px;background:var(--bad);transform:rotate(-38deg);
+  }
   .screen{display:none}
   .screen.active{display:block; animation:pop .35s ease both}
   @keyframes pop{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
@@ -1666,6 +1684,8 @@
 <div class="party-bg" id="partyBg" aria-hidden="true"><div class="party-rays"></div></div>
 <audio id="sfxAudio" preload="auto" playsinline></audio>
 <audio id="silentLoop" preload="auto" playsinline loop></audio>
+<button class="music-btn" id="musicBtn" type="button" aria-pressed="true"
+        aria-label="Turn background music off" title="Background music">🎵</button>
 <!-- v27: full-screen age block. Shown the moment an under-13
      birthday is entered; covers everything. v29: a Back button
      (top left) clears the block so a mistyped birthday can be
@@ -2144,7 +2164,7 @@
      v42: full content-sensitivity audit of all 8,400 entries + 320 curated
      facts. War and history stay factual and respectful; difficulty and
      same-family decoy rules unchanged. -->
-  <footer class="app-footer">👑 Quiz Imperium · v57</footer>
+  <footer class="app-footer">👑 Quiz Imperium · v58</footer>
 </div>
 
 <!-- v54 DAILY BONUS: 7-day ladder, miss a day and it restarts. -->
@@ -3715,6 +3735,231 @@ function sfx(kind,intensity,themeId){
   }
 }
 
+
+/* ================= BACKGROUND MUSIC (v58) =================
+   Modern, fast, happy menu melody with drums, synthesized live
+   with WebAudio (no audio file to load): four-on-the-floor kick,
+   claps on 2 and 4, hats, a bouncing synth bass, chord arpeggios
+   and a bright lead over C-G-Am-F at 138 BPM, looping 8 bars.
+   It plays while the player writes their details (gate), chooses
+   bonuses (home, daily/prize modals), picks category and level
+   (wheel, versus, shop) and on the result screen while choosing
+   the next step. It stops the moment a level starts
+   (screen-quiz) and ducks to silence for every spoken line
+   (wheel announce, result), so it never clashes with the voice
+   reading the question. Browsers block audio before the first
+   tap or keypress, so it starts on the first interaction — for
+   example tapping the username field — and fades in.
+   The floating 🎵 button toggles the music only; the profile
+   Sound toggle still mutes everything, music included. The
+   music rides the same master gain as the effects, so the iOS
+   media-element routing and silent-switch handling apply to it
+   exactly as they do to the other sounds. */
+var bgmOn=true, bgmGesture=false, bgmTimer=null, bgmGain=null,
+    bgmStep=0, bgmNext=0, bgmAudible=false, bgmVoiceDuck=false,
+    bgmResumeTimer=null, bgmHoldUntil=0, bgmNoise=null;
+var BGM_BPM=138, BGM_LEVEL=0.6;
+var BGM_CHORDS=[ /* C  G  Am  F  C  G  F  G */
+  {root:48,tones:[60,64,67]}, {root:43,tones:[59,62,67]},
+  {root:45,tones:[57,60,64]}, {root:41,tones:[57,60,65]},
+  {root:48,tones:[60,64,67]}, {root:43,tones:[59,62,67]},
+  {root:41,tones:[57,60,65]}, {root:43,tones:[59,62,67]}
+];
+var BGM_MELODY=[ /* lead line, one row per bar, 0 = rest */
+  [76,0,0,79,0,0,81,0,79,0,0,76,0,0,74,0],
+  [74,0,0,79,0,0,81,0,83,0,0,81,0,0,79,0],
+  [76,0,0,81,0,0,79,0,76,0,0,74,0,0,76,0],
+  [77,0,0,81,0,0,79,0,77,0,0,76,0,0,74,0],
+  [76,0,0,79,0,0,84,0,83,0,0,81,0,0,79,0],
+  [74,0,0,79,0,0,83,0,81,0,0,79,0,0,76,0],
+  [77,0,0,81,0,0,84,0,81,0,0,79,0,0,77,0],
+  [76,0,0,74,0,0,71,0,74,0,0,79,0,0,0,0]
+];
+function bgmScreenWanted(id){
+  return id==="screen-gate" || id==="screen-home" ||
+         id==="screen-wheel" || id==="screen-versus" ||
+         id==="screen-shop" || id==="screen-result";
+}
+function bgmFreq(midi){ return 440*Math.pow(2,(midi-69)/12); }
+function bgmRamp(to,seconds){
+  if(!bgmGain || !actx) return;
+  try{
+    bgmGain.gain.cancelScheduledValues(actx.currentTime);
+    bgmGain.gain.setTargetAtTime(to,actx.currentTime,
+      Math.max(0.02,seconds/3));
+  }catch(e){}
+}
+function bgmEnsureGraph(){
+  if(bgmGain || !actx || !master) return;
+  bgmGain=actx.createGain(); bgmGain.gain.value=0;
+  /* A gentle compressor glues kick, bass and lead together and
+     keeps the loop from clipping when everything lands at once. */
+  if(actx.createDynamicsCompressor){
+    var comp=actx.createDynamicsCompressor();
+    comp.threshold.value=-18; comp.knee.value=18;
+    comp.ratio.value=4; comp.attack.value=0.004;
+    comp.release.value=0.18;
+    bgmGain.connect(comp); comp.connect(master);
+  }else{
+    bgmGain.connect(master);
+  }
+}
+function bgmNoiseBuffer(){
+  if(bgmNoise) return bgmNoise;
+  var len=actx.sampleRate, buf=actx.createBuffer(1,len,actx.sampleRate),
+      d=buf.getChannelData(0);
+  for(var i=0;i<len;i++) d[i]=Math.random()*2-1;
+  bgmNoise=buf; return buf;
+}
+function bgmEnv(g,t,peak,dur){
+  g.gain.setValueAtTime(0,t);
+  g.gain.linearRampToValueAtTime(peak,t+0.008);
+  g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+}
+function bgmKick(t,vol){
+  var o=actx.createOscillator(), g=actx.createGain();
+  o.type="sine";
+  o.frequency.setValueAtTime(150,t);
+  o.frequency.exponentialRampToValueAtTime(45,t+0.13);
+  bgmEnv(g,t,vol||0.85,0.26);
+  o.connect(g); g.connect(bgmGain); o.start(t); o.stop(t+0.3);
+}
+function bgmClap(t){
+  var src=actx.createBufferSource(); src.buffer=bgmNoiseBuffer();
+  var f=actx.createBiquadFilter(); f.type="bandpass";
+  f.frequency.value=1700; f.Q.value=1.2;
+  var g=actx.createGain(); bgmEnv(g,t,0.5,0.18);
+  src.connect(f); f.connect(g); g.connect(bgmGain);
+  src.start(t); src.stop(t+0.22);
+}
+function bgmHat(t,open,vol){
+  var src=actx.createBufferSource(); src.buffer=bgmNoiseBuffer();
+  var f=actx.createBiquadFilter(); f.type="highpass";
+  f.frequency.value=7500;
+  var g=actx.createGain(); bgmEnv(g,t,vol,open?0.3:0.05);
+  src.connect(f); f.connect(g); g.connect(bgmGain);
+  src.start(t); src.stop(t+(open?0.34:0.08));
+}
+function bgmBass(t,midi){
+  var o=actx.createOscillator(), f=actx.createBiquadFilter(),
+      g=actx.createGain();
+  o.type="sawtooth"; o.frequency.value=bgmFreq(midi);
+  f.type="lowpass"; f.frequency.value=650; f.Q.value=4;
+  bgmEnv(g,t,0.3,0.21);
+  o.connect(f); f.connect(g); g.connect(bgmGain);
+  o.start(t); o.stop(t+0.25);
+}
+function bgmPluck(t,midi,vol,dur){
+  var f=actx.createBiquadFilter(), g=actx.createGain();
+  f.type="lowpass"; f.frequency.value=3400;
+  bgmEnv(g,t,vol,dur);
+  f.connect(g); g.connect(bgmGain);
+  var o=actx.createOscillator();
+  o.type="triangle"; o.frequency.value=bgmFreq(midi);
+  o.connect(f); o.start(t); o.stop(t+dur+0.05);
+  var o2=actx.createOscillator(), g2=actx.createGain();
+  o2.type="square"; o2.frequency.value=bgmFreq(midi);
+  o2.detune.value=5; g2.gain.value=0.32;
+  o2.connect(g2); g2.connect(f);
+  o2.start(t); o2.stop(t+dur+0.05);
+}
+function bgmPad(t,tones,barDur){
+  tones.forEach(function(midi){
+    var o=actx.createOscillator(), g=actx.createGain();
+    o.type="sine"; o.frequency.value=bgmFreq(midi);
+    g.gain.setValueAtTime(0,t);
+    g.gain.linearRampToValueAtTime(0.045,t+0.18);
+    g.gain.setTargetAtTime(0.0001,t+barDur-0.25,0.09);
+    o.connect(g); g.connect(bgmGain);
+    o.start(t); o.stop(t+barDur+0.1);
+  });
+}
+function bgmScheduleStep(step,t){
+  var bar=Math.floor(step/16)%8, s=step%16, chord=BGM_CHORDS[bar],
+      stepDur=60/BGM_BPM/4;
+  if(s%4===0) bgmKick(t,0.85);
+  if((bar===3 || bar===7) && s===14) bgmKick(t,0.55);
+  if(s===4 || s===12) bgmClap(t);
+  if(s%2===0) bgmHat(t,s===14,s%4===2?0.16:0.1);
+  else bgmHat(t,false,0.045);
+  if(s%2===0){
+    var bassOff=[0,0,12,0,0,12,7,12][s/2];
+    bgmBass(t,chord.root+bassOff);
+    bgmPluck(t,chord.tones[(s/2)%3]+12,0.075,0.17);
+  }
+  if(s===0) bgmPad(t,chord.tones,stepDur*16);
+  var lead=BGM_MELODY[bar][s];
+  if(lead) bgmPluck(t,lead,0.2,0.36);
+}
+function bgmScheduler(){
+  if(!actx) return;
+  var stepDur=60/BGM_BPM/4;
+  /* After a suspended context or a background tab, pick up from
+     now instead of bursting through the missed steps. */
+  if(bgmNext<actx.currentTime-0.05 || bgmNext>actx.currentTime+0.6)
+    bgmNext=actx.currentTime+0.07;
+  while(bgmNext<actx.currentTime+0.14){
+    bgmScheduleStep(bgmStep,bgmNext);
+    bgmStep=(bgmStep+1)%128;
+    bgmNext+=stepDur;
+  }
+}
+function startBgm(){
+  if(!audio()) return;
+  bgmEnsureGraph();
+  if(actx.state==="suspended") actx.resume();
+  if(!bgmTimer){
+    bgmNext=actx.currentTime+0.07;
+    bgmTimer=setInterval(bgmScheduler,27);
+    bgmScheduler();
+  }
+  if(!bgmAudible){ bgmAudible=true; bgmRamp(BGM_LEVEL,0.7); }
+}
+function duckBgm(){
+  /* Silence for the voice, scheduler kept running so the melody
+     resumes in time the moment the line ends. */
+  if(bgmTimer && bgmAudible){ bgmAudible=false; bgmRamp(0,0.16); }
+}
+function stopBgm(fade){
+  if(bgmTimer){ clearInterval(bgmTimer); bgmTimer=null; }
+  bgmAudible=false;
+  bgmRamp(0,fade||0.35);
+}
+function updateBgm(){
+  clearTimeout(bgmResumeTimer); bgmResumeTimer=null;
+  var id=document.body ? document.body.dataset.screen : "";
+  var blocked=(typeof ageBlocked!=="undefined" && ageBlocked);
+  if(!bgmOn || muted || !bgmGesture || document.hidden ||
+     blocked || !bgmScreenWanted(id)){
+    stopBgm(id==="screen-quiz" ? 0.12 : 0.35);
+    return;
+  }
+  if(bgmVoiceDuck){ duckBgm(); return; }
+  var hold=bgmHoldUntil-Date.now();
+  if(hold>0){
+    /* Result screen: let the fanfare and the result line finish
+       before the melody comes back. */
+    duckBgm();
+    bgmResumeTimer=setTimeout(updateBgm,hold+30);
+    return;
+  }
+  startBgm();
+}
+function scheduleBgmUpdate(ms){
+  clearTimeout(bgmResumeTimer);
+  bgmResumeTimer=setTimeout(updateBgm,ms);
+}
+function toggleBgm(){
+  bgmOn=!bgmOn;
+  var btn=$("musicBtn");
+  btn.classList.toggle("off",!bgmOn);
+  btn.setAttribute("aria-pressed",String(bgmOn));
+  btn.setAttribute("aria-label",bgmOn
+    ? "Turn background music off" : "Turn background music on");
+  if(bgmOn){ bgmGesture=true; unlockAudio(); }
+  updateBgm();
+}
+
 /* ================= VOICE =================
    Natural voices only (v50, tester feedback): the device's own
    speech model exactly as it is — no pitch, rate, volume or energy
@@ -3756,6 +4001,7 @@ function unlockVoice(){
   }catch(e){}
 }
 function stopVoice(){
+  bgmVoiceDuck=false; scheduleBgmUpdate(150);
   voiceToken++;
   clearTimeout(voiceWd); clearTimeout(graceTimer);
   clearTimeout(voicePause); clearInterval(voiceResume);
@@ -4048,9 +4294,14 @@ function speak(text,done,leg,level){
     finished=true;
     clearTimeout(voiceWd); clearTimeout(voicePause);
     clearInterval(voiceResume);
+    /* Voice done: the menu melody may come back (never in quiz). */
+    bgmVoiceDuck=false; scheduleBgmUpdate(300);
     if(done) done();
   }
   if(muted || !window.speechSynthesis || !window.SpeechSynthesisUtterance){ finish(); return; }
+  /* Duck the background music to silence before the voice starts,
+     so the melody never clashes with the reading. */
+  if(text){ bgmVoiceDuck=true; duckBgm(); }
   try{ speechSynthesis.cancel(); }catch(e){}
   var hostVoice=pickHostVoice(level);
   var spoken=speakClean(text);
@@ -4097,9 +4348,24 @@ function speak(text,done,leg,level){
 if(window.speechSynthesis && speechSynthesis.onvoiceschanged!==undefined){
   speechSynthesis.onvoiceschanged=function(){};
 }
-document.addEventListener("pointerdown",function(){ unlockAudio(); unlockVoice(); });
+document.addEventListener("pointerdown",function(e){
+  unlockAudio(); unlockVoice();
+  /* First tap starts the menu melody (browsers block audio before
+     a gesture) — except a tap on the 🎵 button itself, whose
+     click is about to toggle it. */
+  bgmGesture=true;
+  if(!(e.target && e.target.closest && e.target.closest("#musicBtn")))
+    updateBgm();
+});
+document.addEventListener("keydown",function(e){
+  /* Typing details on a hardware keyboard starts it too. */
+  bgmGesture=true;
+  if(e.target && e.target.id==="musicBtn") return;
+  unlockAudio(); updateBgm();
+});
 document.addEventListener("visibilitychange",function(){
-  if(!document.hidden){ unlockAudio(); }
+  if(document.hidden){ updateBgm(); }
+  else{ unlockAudio(); updateBgm(); }
 });
 
 /* ================= PROGRESS & TITLES =================
@@ -7451,6 +7717,13 @@ function show(id){
     $(s).classList.toggle("active", s===id);
   });
   document.body.dataset.screen=id;
+  /* v58 background music: on for every menu screen, off the
+     moment a level starts; the 🎵 button hides during questions.
+     On the result screen it waits out the fanfare and the spoken
+     result line before fading back in. */
+  if(id==="screen-result") bgmHoldUntil=Date.now()+2200;
+  $("musicBtn").hidden = id==="screen-quiz";
+  updateBgm();
   /* v47: no top label, no coin counter, no sound icon up top —
      only the back arrow on inner screens. */
   $("topBackBtn").hidden = id==="screen-home" || id==="screen-quiz" || id==="screen-gate";
@@ -7471,6 +7744,7 @@ function cancelGameTimers(){
 }
 function startLevel(leg,cat,level,challengeScore,matchOpp){
   unlockAudio(); unlockVoice(); stopVoice();
+  stopBgm(0.12); /* melody out before the first question is read */
   pendingAdvance=null;
   clearTimeout(nextTimer); clearTimeout(graceTimer); cancelAnimationFrame(rafId);
   gameToken=gameToken+1;
@@ -9054,7 +9328,9 @@ $("muteBtn").addEventListener("click",function(){
   }else{
     unlockAudio(); unlockVoice(); /* unmuting plays no jingle */
   }
+  updateBgm(); /* muted stops the melody, unmuting resumes it */
 });
+$("musicBtn").addEventListener("click",toggleBgm);
 document.addEventListener("keydown",function(e){
   if(!state || state.locked || !$("screen-quiz").classList.contains("active")) return;
   var item=state.items[state.idx], k=e.key.toLowerCase(), idx=-1;
