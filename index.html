@@ -805,7 +805,11 @@
   .challenge-banner .big b{color:var(--gold)}
   .challenge-banner p{color:var(--muted);font-weight:800;margin:8px 0 0;line-height:1.5}
   .challenge-row{display:flex;justify-content:center;gap:10px;margin-top:12px}
-  .challenge-row .cta{flex:1 1 0;padding:11px 10px;font-size:.98rem;white-space:nowrap}
+  /* v72: min-width:0 + wrapping text — with nowrap the three
+     buttons' minimum widths overflowed phone screens, cutting
+     off both ends of the row. Equal thirds, text wraps inside. */
+  .challenge-row .cta{flex:1 1 0;min-width:0;padding:11px 8px;font-size:.98rem;
+    white-space:normal;line-height:1.15}
   .cta.challenge{background:linear-gradient(180deg,#ffb3c9,var(--pink) 60%,#e83e7c);color:#33051a}
   .modal-backdrop{
     position:fixed;inset:0;z-index:60;background:rgba(8,3,20,.78);backdrop-filter:blur(4px);
@@ -2987,7 +2991,7 @@
      v42: full content-sensitivity audit of all 8,400 entries + 320 curated
      facts. War and history stay factual and respectful; difficulty and
      same-family decoy rules unchanged. -->
-  <footer class="app-footer">👑 Quiz Imperium · v70</footer>
+  <footer class="app-footer">👑 Quiz Imperium · v72</footer>
 </div>
 
 <!-- v54 DAILY BONUS: 7-day ladder, miss a day and it restarts. -->
@@ -5756,8 +5760,10 @@ function renderPlayerBox(focusKey){
    player — username/guest ID, birthday, email, figure, cleared
    levels, best runs, score list and session totals — is saved as
    one snapshot and refreshed after every change (entry, profile,
-   figure, finished level), so a returning player skips the gate
-   and lands on the game board. No banner there (v31) — the
+   figure, finished level). v72: a returning player still lands
+   on the registration gate after the intro — never auto-entered
+   onto the game board — with a one-tap Continue-as card and the
+   form prefilled. No banner on the board (v31) — the
    "Switch player" escape hatch lives in the profile. Unchecked:
    nothing is
    saved and any earlier snapshot is wiped.
@@ -5766,7 +5772,7 @@ function renderPlayerBox(focusKey){
    memory for the session (after switching, the gate offers a
    one-tap Continue-as card). RememberStore is the single seam:
    point load/save/clear at device or server storage and the whole
-   flow — skip the gate, Continue-as, switch player — works
+   flow — gate first, Continue-as, switch player — works
    across visits unchanged. */
 var rememberMe=false, welcomedBack=false;
 var RememberStore={
@@ -10214,23 +10220,25 @@ updateChallengeHomeBtn();
 updateCoinUI();
 updateBonusUI();
 updateVipPriceUI(); /* v41: VIP price in the player's currency */
-/* v29: a remembered player skips the gate entirely and lands on
-   the game board, recognized with "Welcome back, NAME!". */
+/* v72: the intro ALWAYS lands on the registration gate — a
+   remembered player is never auto-entered onto the game board
+   behind the intro (that was the bug: intro end / Skip intro
+   revealed the games instead of registration). A remembered
+   player instead gets the one-tap Continue card plus their
+   details prefilled in the form, and enters by tapping. */
 (function(){
   var snap=RememberStore.load();
   if(snap&&snap.player&&isUnder13(snap.player.birthday)){
     RememberStore.clear(); snap=null;
   }
-  if(snap&&restoreSnapshot(snap)){
-    rememberMe=true; welcomedBack=true;
-    $("usernameInput").value=player.username;
-    $("birthdayInput").value=player.birthday;
-    $("emailInput").value=player.email;
-    renderProfile(); renderScoreboards(null);
-    enterApp();
-  }else{
-    renderContinueCard();
+  if(snap&&snap.player&&snap.player.birthday){
+    $("usernameInput").value=(snap.player.username||"").slice(0,24);
+    $("birthdayInput").value=(snap.player.birthday||"").slice(0,10);
+    $("emailInput").value=(snap.player.email||"").slice(0,80);
   }
+  identityChosen=false;
+  show("screen-gate");
+  renderContinueCard();
 })();
 checkIncomingChallenge();
 </script>
@@ -10261,6 +10269,12 @@ checkIncomingChallenge();
     clearTimeout(timer);
     splash.classList.add("leaving");
     document.body.classList.remove("intro-open");
+    /* v72: intro end and Skip intro both land on the
+       registration gate, never straight on the games. */
+    try{
+      if(typeof identityChosen!=="undefined" && !identityChosen &&
+         typeof show==="function") show("screen-gate");
+    }catch(e){}
     try{ if(typeof updateBgm==="function") updateBgm(); }catch(e){}
     setTimeout(function(){
       if(splash.parentNode) splash.parentNode.removeChild(splash);
