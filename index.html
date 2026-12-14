@@ -830,18 +830,10 @@
   }
   .modal .cta-row{margin-top:18px}
   .copy-feedback{text-align:center;color:#b8fff2;font-weight:900;min-height:24px;margin-top:10px}
-  /* v75 BEATLE CHALLENGE SHARING: one giant Share button opens the
-     phone's own share sheet (WhatsApp, Messenger, Messages,
-     Instagram…); the 2×2 grid under it jumps straight into one app.
-     Big click targets, no reading needed. */
-  .share-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
-  .share-grid .cta{display:flex;align-items:center;justify-content:center;gap:8px;
-    text-decoration:none;text-align:center;padding:14px 10px;min-height:60px;
-    font-size:1.08rem;line-height:1.15;min-width:0}
-  .cta.whatsapp{background:linear-gradient(180deg,#4be07f,#1ebe5d 60%,#128c4a);color:#04240f}
-  .cta.messenger{background:linear-gradient(135deg,#00b2ff,#006aff 55%,#a033ff);color:#fff}
-  .cta.sms{background:linear-gradient(180deg,#6fd3ff,#0a84ff 60%,#0060df);color:#fff}
-  .cta.copylink{background:linear-gradient(180deg,#ffe27a,var(--gold2));color:#2a1400}
+  /* v77 BEATLE CHALLENGE SHARING: one giant Share button only — it
+     opens the phone's own share sheet (WhatsApp, Messenger,
+     Messages, Instagram…), so no direct app buttons are needed.
+     Big click target, no reading needed. */
   #challengeText{min-height:84px}
   #challengeModal .ghost{display:block;margin:14px auto 0}
   canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:50}
@@ -3055,7 +3047,7 @@
      v42: full content-sensitivity audit of all 8,400 entries + 320 curated
      facts. War and history stay factual and respectful; difficulty and
      same-family decoy rules unchanged. -->
-  <footer class="app-footer">👑 Quiz Imperium · v76</footer>
+  <footer class="app-footer">👑 Quiz Imperium · v77</footer>
 </div>
 
 <!-- v73 PAUSE: freezes the hourglass and the voice; Resume picks
@@ -3111,18 +3103,12 @@
   </div>
 </div>
 
-<!-- CHALLENGE (v75: share sheet + direct app buttons) -->
+<!-- CHALLENGE (v77: share sheet only, no direct app buttons) -->
 <div class="modal-backdrop" id="challengeModal" hidden>
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="challengeTitle">
     <h3 id="challengeTitle">📲 Challenge a Friend!</h3>
     <p style="margin-top:0;color:var(--gold);font-weight:900">⚔️ The Beatle Challenge</p>
     <button class="cta challenge giant" id="shareChallengeBtn" type="button">📤 Share challenge</button>
-    <div class="share-grid">
-      <a class="cta whatsapp" id="shareWhatsAppBtn" href="#" target="_blank" rel="noopener">💬 WhatsApp</a>
-      <a class="cta messenger" id="shareMessengerBtn" href="#">⚡ Messenger</a>
-      <a class="cta sms" id="shareSmsBtn" href="#">✉️ SMS</a>
-      <button class="cta copylink" id="copyLinkBtn" type="button">📋 Copy link</button>
-    </div>
     <textarea id="challengeText" readonly aria-label="Your challenge text"></textarea>
     <button class="ghost" id="closeChallengeBtn" type="button">Close</button>
     <div class="copy-feedback" id="copyFeedback" aria-live="polite"></div>
@@ -9891,13 +9877,6 @@ function openChallenge(){
   unlockAudio();
   $("challengeText").value=challengeText();
   $("copyFeedback").textContent="";
-  /* v75 direct buttons, rebuilt every open so they always carry the
-     latest score. WhatsApp and SMS take the full text; Messenger's
-     deep link carries only the link (score included), so the click
-     also copies the full text ready to paste. */
-  $("shareWhatsAppBtn").href="https://wa.me/?text="+encodeURIComponent(challengeText());
-  $("shareMessengerBtn").href="fb-messenger://share?link="+encodeURIComponent(challengeLink());
-  $("shareSmsBtn").href="sms:?&body="+encodeURIComponent(challengeText());
   $("challengeModal").hidden=false;
   $("shareChallengeBtn").focus();
 }
@@ -9920,12 +9899,7 @@ function copyChallenge(){
   ta.focus(); ta.select();
   copyToClipboard(ta.value,"✓ Copied! Paste it to your friend 📲");
 }
-function copyChallengeLink(){
-  var ta=$("challengeText");
-  ta.focus(); ta.select();
-  copyToClipboard(challengeLink(),"✓ Link copied! Paste it to your friend 📲");
-}
-/* v75: the giant Share button opens the phone's own share sheet —
+/* v77: the giant Share button opens the phone's own share sheet —
    WhatsApp, Messenger, Messages, Instagram, AirDrop… whatever the
    player has. Where no share sheet exists (desktop browsers), the
    challenge text is copied instead, ready to paste anywhere. */
@@ -10432,10 +10406,6 @@ $("nameForm").addEventListener("submit",function(e){
 });
 $("challengeResultBtn").addEventListener("click",openChallenge);
 $("shareChallengeBtn").addEventListener("click",shareChallenge);
-$("copyLinkBtn").addEventListener("click",copyChallengeLink);
-$("shareMessengerBtn").addEventListener("click",function(){
-  copyToClipboard(challengeText(),"✓ Copied! Paste it in Messenger 📲");
-});
 $("closeChallengeBtn").addEventListener("click",closeChallenge);
 $("challengeModal").addEventListener("click",function(e){
   if(e.target===this) closeChallenge();
