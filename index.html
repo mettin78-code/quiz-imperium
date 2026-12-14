@@ -830,6 +830,20 @@
   }
   .modal .cta-row{margin-top:18px}
   .copy-feedback{text-align:center;color:#b8fff2;font-weight:900;min-height:24px;margin-top:10px}
+  /* v75 BEATLE CHALLENGE SHARING: one giant Share button opens the
+     phone's own share sheet (WhatsApp, Messenger, Messages,
+     Instagram…); the 2×2 grid under it jumps straight into one app.
+     Big click targets, no reading needed. */
+  .share-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+  .share-grid .cta{display:flex;align-items:center;justify-content:center;gap:8px;
+    text-decoration:none;text-align:center;padding:14px 10px;min-height:60px;
+    font-size:1.08rem;line-height:1.15;min-width:0}
+  .cta.whatsapp{background:linear-gradient(180deg,#4be07f,#1ebe5d 60%,#128c4a);color:#04240f}
+  .cta.messenger{background:linear-gradient(135deg,#00b2ff,#006aff 55%,#a033ff);color:#fff}
+  .cta.sms{background:linear-gradient(180deg,#6fd3ff,#0a84ff 60%,#0060df);color:#fff}
+  .cta.copylink{background:linear-gradient(180deg,#ffe27a,var(--gold2));color:#2a1400}
+  #challengeText{min-height:84px}
+  #challengeModal .ghost{display:block;margin:14px auto 0}
   canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:50}
   /* The rotor is driven frame-by-frame from JS timestamps; no CSS
      transition may ever ease, shorten or skip that rotation. */
@@ -3041,7 +3055,7 @@
      v42: full content-sensitivity audit of all 8,400 entries + 320 curated
      facts. War and history stay factual and respectful; difficulty and
      same-family decoy rules unchanged. -->
-  <footer class="app-footer">👑 Quiz Imperium · v74</footer>
+  <footer class="app-footer">👑 Quiz Imperium · v76</footer>
 </div>
 
 <!-- v73 PAUSE: freezes the hourglass and the voice; Resume picks
@@ -3097,17 +3111,20 @@
   </div>
 </div>
 
-<!-- CHALLENGE -->
+<!-- CHALLENGE (v75: share sheet + direct app buttons) -->
 <div class="modal-backdrop" id="challengeModal" hidden>
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="challengeTitle">
     <h3 id="challengeTitle">📲 Challenge a Friend!</h3>
     <p style="margin-top:0;color:var(--gold);font-weight:900">⚔️ The Beatle Challenge</p>
-    <p>📋 Copy → send!</p>
-    <textarea id="challengeText" readonly aria-label="Your challenge text"></textarea>
-    <div class="cta-row">
-      <button class="cta challenge" id="copyChallengeBtn">📋 Copy challenge</button>
-      <button class="ghost" id="closeChallengeBtn">Close</button>
+    <button class="cta challenge giant" id="shareChallengeBtn" type="button">📤 Share challenge</button>
+    <div class="share-grid">
+      <a class="cta whatsapp" id="shareWhatsAppBtn" href="#" target="_blank" rel="noopener">💬 WhatsApp</a>
+      <a class="cta messenger" id="shareMessengerBtn" href="#">⚡ Messenger</a>
+      <a class="cta sms" id="shareSmsBtn" href="#">✉️ SMS</a>
+      <button class="cta copylink" id="copyLinkBtn" type="button">📋 Copy link</button>
     </div>
+    <textarea id="challengeText" readonly aria-label="Your challenge text"></textarea>
+    <button class="ghost" id="closeChallengeBtn" type="button">Close</button>
     <div class="copy-feedback" id="copyFeedback" aria-live="polite"></div>
   </div>
 </div>
@@ -9779,13 +9796,72 @@ function confLoop(){
    A challenge run above the friend's unlocked level is marked as a
    challenge run only — it never unlocks levels or enters the Score
    List (see startLevel/finish). */
-var APP_LINK="https://mettin78-code.github.io/quiz-imperium/";
+/* ================= SMART CHALLENGE LINK (v76) =================
+   One challenge link, three destinations — decided on the
+   RECIPIENT's device when the link is opened:
+     iPhone / iPad  -> App Store
+     Android        -> Google Play (challenge follows the install
+                       via Play's install referrer)
+     Computer       -> the web game, challenge banner and all
+   Only incoming challenge links route to a store; opening the
+   game normally never redirects anyone away from the web game.
+
+   ★★★ BYT HÄR VID LANSERING / CHANGE HERE AT LAUNCH ★★★
+   1. APP_STORE_URL — paste the App Store link here when the app
+      is published, e.g. "https://apps.apple.com/app/id1234567890".
+      Empty = not published yet, iPhone/iPad falls back to the
+      web game so the challenge still plays.
+   2. PLAY_STORE_URL — already filled in with the package id
+      com.quizimperium.app; only change it if the package id does.
+   3. APP_STORE_LIVE / PLAY_STORE_LIVE — flip each to true ONLY
+      when that store page is public. Until then recipients land
+      in the web game: no dead store links, ever.
+   Testing escape hatch: add &web=1 to a challenge link to force
+   the web game even after the stores go live. */
+var APP_LINK="https://mettin78-code.github.io/quiz-imperium/"; /* web game link: desktop + fallback until stores are live */
+var APP_STORE_URL=""; /* ★ BYT HÄR: App Store link at launch (empty until published) */
+var APP_STORE_LIVE=false; /* ★ BYT HÄR: true when the App Store page is public */
+var PLAY_STORE_URL="https://play.google.com/store/apps/details?id=com.quizimperium.app";
+var PLAY_STORE_LIVE=false; /* ★ BYT HÄR: true when the Google Play page is public */
+function challengePlatform(){
+  var ua=navigator.userAgent||"";
+  if(/iPhone|iPad|iPod/i.test(ua)) return "ios";
+  /* iPadOS Safari reports itself as a Mac — touch points give it away. */
+  if(/Macintosh/i.test(ua) && navigator.maxTouchPoints>1) return "ios";
+  if(/Android/i.test(ua)) return "android";
+  return "web";
+}
+/* Sends an incoming-challenge recipient to their store and
+   returns true; returns false on desktop, with &web=1, or while
+   that store is not live yet — the caller then shows the normal
+   web challenge banner, so the challenge is always playable. */
+function smartChallengeRedirect(params){
+  if(params.get("web")==="1") return false;
+  var platform=challengePlatform();
+  if(platform==="ios" && APP_STORE_LIVE && APP_STORE_URL){
+    window.location.replace(APP_STORE_URL);
+    return true;
+  }
+  if(platform==="android" && PLAY_STORE_LIVE && PLAY_STORE_URL){
+    var challenge="score="+encodeURIComponent(params.get("score")||"")+
+      "&leg="+encodeURIComponent(params.get("leg")||"")+
+      "&cat="+encodeURIComponent(params.get("cat")||params.get("category")||"")+
+      "&level="+encodeURIComponent(params.get("level")||"");
+    var sep=PLAY_STORE_URL.indexOf("?")>=0?"&":"?";
+    window.location.replace(PLAY_STORE_URL+sep+"referrer="+encodeURIComponent(challenge));
+    return true;
+  }
+  return false;
+}
 function challengeLink(){
   if(!lastResult) return APP_LINK;
   return APP_LINK+"?score="+lastResult.score+"&leg="+lastResult.leg+
     "&cat="+encodeURIComponent(lastResult.catId)+"&level="+lastResult.level;
 }
-function challengeText(){
+/* The message and the link travel separately so the phone's share
+   sheet can attach the link itself (no doubled link in the text);
+   challengeText() is the paste-anywhere version with both. */
+function challengeMessage(){
   if(lastResult){
     var timePart = lastResult.categoryCleared
       ? " I cleared all 10 levels in "+lastResult.catName+" with "+lastResult.catScore+" points (⚡ speed bonus +"+(lastResult.bonus||0)+" on the last level), "+
@@ -9797,11 +9873,14 @@ function challengeText(){
       ", Level "+lastResult.level+", "+lastResult.correct+"/10 correct) and I'm a "+lastResult.title+"!"+
       timePart+
       " Can you beat me? Tap the link, play "+lastResult.catName+" Level "+lastResult.level+
-      " and try to get all 10 right! 🎡🏆\n"+challengeLink();
+      " and try to get all 10 right! 🎡🏆";
   }
   return "⚔️ Beatle Challenge! I challenge you to Quiz Imperium! Spin the wheel, answer 10 questions — music, film, sports, geography, animals or history, "+
     "get them all right to climb the levels — ROOKIE, STAR, MEGA STAR, LEGEND, all the way to "+
-    "SUPERSTAR on Level 10. Can you beat me? 🎡🏆\n"+challengeLink();
+    "SUPERSTAR on Level 10. Can you beat me? 🎡🏆";
+}
+function challengeText(){
+  return challengeMessage()+"\n"+challengeLink();
 }
 function updateChallengeHomeBtn(){
   $("challengeHomeBtn").textContent = lastResult
@@ -9812,24 +9891,54 @@ function openChallenge(){
   unlockAudio();
   $("challengeText").value=challengeText();
   $("copyFeedback").textContent="";
+  /* v75 direct buttons, rebuilt every open so they always carry the
+     latest score. WhatsApp and SMS take the full text; Messenger's
+     deep link carries only the link (score included), so the click
+     also copies the full text ready to paste. */
+  $("shareWhatsAppBtn").href="https://wa.me/?text="+encodeURIComponent(challengeText());
+  $("shareMessengerBtn").href="fb-messenger://share?link="+encodeURIComponent(challengeLink());
+  $("shareSmsBtn").href="sms:?&body="+encodeURIComponent(challengeText());
   $("challengeModal").hidden=false;
-  $("copyChallengeBtn").focus();
+  $("shareChallengeBtn").focus();
 }
 function closeChallenge(){ $("challengeModal").hidden=true; }
-function copyChallenge(){
-  var ta=$("challengeText"), done=function(ok){
-    $("copyFeedback").textContent = ok
-      ? "✓ Copied! Paste it to your friend 📲"
-      : "👆 Select + copy";
+function copyToClipboard(text,okMsg){
+  var done=function(ok){
+    $("copyFeedback").textContent = ok ? okMsg : "👆 Select + copy";
     if(ok) sfx("correct");
   };
-  ta.focus(); ta.select();
   if(navigator.clipboard && navigator.clipboard.writeText){
-    navigator.clipboard.writeText(ta.value).then(function(){ done(true); },function(){
+    navigator.clipboard.writeText(text).then(function(){ done(true); },function(){
       try{ done(document.execCommand("copy")); }catch(e){ done(false); }
     });
   }else{
     try{ done(document.execCommand("copy")); }catch(e){ done(false); }
+  }
+}
+function copyChallenge(){
+  var ta=$("challengeText");
+  ta.focus(); ta.select();
+  copyToClipboard(ta.value,"✓ Copied! Paste it to your friend 📲");
+}
+function copyChallengeLink(){
+  var ta=$("challengeText");
+  ta.focus(); ta.select();
+  copyToClipboard(challengeLink(),"✓ Link copied! Paste it to your friend 📲");
+}
+/* v75: the giant Share button opens the phone's own share sheet —
+   WhatsApp, Messenger, Messages, Instagram, AirDrop… whatever the
+   player has. Where no share sheet exists (desktop browsers), the
+   challenge text is copied instead, ready to paste anywhere. */
+function shareChallenge(){
+  var data={title:"Quiz Imperium — Beatle Challenge",
+            text:challengeMessage(),url:challengeLink()};
+  if(navigator.share && (!navigator.canShare || navigator.canShare(data))){
+    navigator.share(data).then(function(){ sfx("correct"); },function(err){
+      if(err && err.name==="AbortError") return; /* sheet closed, no fuss */
+      copyChallenge();
+    });
+  }else{
+    copyChallenge();
   }
 }
 function checkIncomingChallenge(){
@@ -9848,6 +9957,9 @@ function checkIncomingChallenge(){
   var cat=null;
   LEGS[leg].cats.forEach(function(c){ if(c.id===catId) cat=c; });
   if(!cat) return;
+  /* v76 smart link: iPhone/iPad -> App Store, Android -> Google
+     Play, computer (or store not live yet) -> web game below. */
+  if(smartChallengeRedirect(params)) return;
   var challengeOnly = level>unlockedIn(leg,cat.id);
   var banner=$("challengeBanner");
   banner.innerHTML='<div class="big">⚔️ Beat <b>'+score+'</b>?!</div>'+
@@ -10319,7 +10431,11 @@ $("nameForm").addEventListener("submit",function(e){
   sfx("correct");
 });
 $("challengeResultBtn").addEventListener("click",openChallenge);
-$("copyChallengeBtn").addEventListener("click",copyChallenge);
+$("shareChallengeBtn").addEventListener("click",shareChallenge);
+$("copyLinkBtn").addEventListener("click",copyChallengeLink);
+$("shareMessengerBtn").addEventListener("click",function(){
+  copyToClipboard(challengeText(),"✓ Copied! Paste it in Messenger 📲");
+});
 $("closeChallengeBtn").addEventListener("click",closeChallenge);
 $("challengeModal").addEventListener("click",function(e){
   if(e.target===this) closeChallenge();
