@@ -10651,6 +10651,7 @@ updateVipPriceUI(); /* v41: VIP price in the player's currency */
 checkIncomingChallenge();
 </script>
 
+<script>fetch('intro.b64').then(function(r){return r.text();}).then(function(b){var bin=atob(b.trim());var bytes=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);var url=URL.createObjectURL(new Blob([bytes],{type:'video/mp4'}));var v=document.getElementById('introFilm');if(v){v.src=url;v.load();var pr=v.play();if(pr&&pr.catch)pr.catch(function(){});}}).catch(function(){});</script>
 <script>
 /* v79 intro film + animated fallback.
    The compressed film (intro.mp4, 540x960, 10 s,
